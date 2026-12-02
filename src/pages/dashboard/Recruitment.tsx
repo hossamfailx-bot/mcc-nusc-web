@@ -4,10 +4,12 @@ import { Lock, Search, UserCheck, UserPlus } from "lucide-react";
 import { DashHeader } from "@/components/dashboard";
 import { useToast } from "@/components/toast";
 import { Avatar, Chips, Drawer, EmptyState, ProgressBar, StatusBadge } from "@/components/ui";
-import { campaign, departmentBySlug } from "@/data/site";
+import { departmentBySlug } from "@/data/site";
+import { useContent } from "@/lib/content";
 import type { ApplicationStatus } from "@/data/workspace";
 import { useClub } from "@/lib/store";
 import { formatDate, relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const filters = ["All", "Submitted", "Under Review", "Shortlisted", "Interview Scheduled", "Accepted", "Rejected"] as const;
 const colors: Record<string, string> = {
@@ -31,7 +33,9 @@ const nextSteps: Record<ApplicationStatus, ApplicationStatus[]> = {
 };
 
 export default function Recruitment() {
+  usePageTitle("Dashboard · Recruitment");
   const club = useClub();
+  const { campaign } = useContent().settings;
   const toast = useToast();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [query, setQuery] = useState("");
@@ -42,9 +46,9 @@ export default function Recruitment() {
   const apps = club.applications;
   const list = apps.filter((a) => (filter === "All" || a.status === filter) && `${a.ref} ${a.name}`.toLowerCase().includes(query.trim().toLowerCase()));
   const current = apps.find((a) => a.ref === selected);
-  const opens = new Date(`${campaign.opens}T00:00:00`).getTime();
-  const closes = new Date(`${campaign.closes}T23:59:59`).getTime();
-  const elapsed = Math.min(100, Math.max(0, ((Date.now() - opens) / (closes - opens)) * 100));
+  const opens = campaign ? new Date(`${campaign.opens}T00:00:00`).getTime() : 0;
+  const closes = campaign ? new Date(`${campaign.closes}T23:59:59`).getTime() : 0;
+  const elapsed = campaign ? Math.min(100, Math.max(0, ((Date.now() - opens) / (closes - opens)) * 100)) : 0;
 
   const move = (status: ApplicationStatus) => {
     if (!current) return;
@@ -71,17 +75,23 @@ export default function Recruitment() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold tracking-[0.12em] text-faint">ACTIVE CAMPAIGN</p>
-            <p className="mt-1 text-lg font-semibold text-ink">{campaign.name}</p>
-            <p className="text-xs text-muted">
-              {formatDate(campaign.opens)} → {formatDate(campaign.closes)} · all six departments
-            </p>
+            <p className="mt-1 text-lg font-semibold text-ink">{campaign ? campaign.name : "No active campaign"}</p>
+            {campaign && (
+              <p className="text-xs text-muted">
+                {formatDate(campaign.opens)} → {formatDate(campaign.closes)}
+              </p>
+            )}
           </div>
           <p className="text-3xl font-bold tracking-[-0.04em] text-ink">
             {apps.length} <span className="text-sm font-medium text-muted">applications</span>
           </p>
         </div>
-        <ProgressBar value={elapsed} className="mt-5" />
-        <p className="mt-1.5 text-[11px] text-faint">{Math.round(elapsed)}% of the application window has passed</p>
+        {campaign && (
+          <>
+            <ProgressBar value={elapsed} className="mt-5" />
+            <p className="mt-1.5 text-[11px] text-faint">{Math.round(elapsed)}% of the application window has passed</p>
+          </>
+        )}
         <div className="mt-5 flex h-3 overflow-hidden rounded-full">
           {Object.keys(colors).map((status) => {
             const count = apps.filter((a) => a.status === status).length;

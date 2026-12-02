@@ -1,4 +1,8 @@
-export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+/** Resolves a file in `public/`. Full URLs (for example Supabase Storage) pass through; an empty value gives no image. */
+export const asset = (path?: string | null) => {
+  if (!path) return undefined;
+  return /^(https?:)?\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+};
 
 export const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(" ");
 
@@ -78,5 +82,3 @@ export function eventIcs(event: { slug: string; title: string; summary: string; 
   ].join("\r\n");
 }
 
-export const randomCode = (prefix: string, length = 4) =>
-  `${prefix}-${Math.random().toString(36).slice(2, 2 + length).toUpperCase()}`;

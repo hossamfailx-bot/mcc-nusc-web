@@ -9,6 +9,7 @@ import { roleLabels, roleOrder, rolePermissions, type AccountStatus, type Member
 import { has, isOrgWide } from "@/lib/access";
 import { useClub } from "@/lib/store";
 import { formatDate } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const statuses: ("All statuses" | AccountStatus)[] = ["All statuses", "Active", "Invited", "Pending Activation", "Suspended", "Inactive", "Archived"];
 const needsDepartment = (role: RoleKey) => role === "head" || role === "cohead" || role === "member";
@@ -141,6 +142,7 @@ function InviteModal({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 export default function Members() {
+  usePageTitle("Dashboard · Members");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;

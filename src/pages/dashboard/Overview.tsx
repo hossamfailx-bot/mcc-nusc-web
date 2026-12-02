@@ -9,6 +9,7 @@ import { canSeeTask, has, isOrgWide, isOverdue, taskActions, terminalStatuses } 
 import { EASE } from "@/lib/motion";
 import { canSeeNotice, useClub } from "@/lib/store";
 import { cx, formatDate, formatTime, relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const pill = { red: "bg-rose-500/10 text-rose-600 dark:text-rose-300", amber: "bg-amber-500/10 text-amber-700 dark:text-amber-300", blue: "bg-brand/10 text-brand-text" };
 
@@ -75,6 +76,7 @@ function SystemOverview() {
 }
 
 export default function Overview() {
+  usePageTitle("Dashboard · Overview");
   const club = useClub();
   const { persona } = club;
   const [createOpen, setCreateOpen] = useState(false);

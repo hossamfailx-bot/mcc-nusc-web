@@ -9,6 +9,7 @@ import type { Task, TaskStatus } from "@/data/workspace";
 import { canSeeTask, has, isOrgWide, isOverdue } from "@/lib/access";
 import { useClub } from "@/lib/store";
 import { cx, formatDate } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const columns: { title: string; statuses: TaskStatus[]; dot: string }[] = [
   { title: "To Do", statuses: ["To Do"], dot: "bg-slate-400" },
@@ -63,6 +64,7 @@ function TaskTable({ tasks, onOpen }: { tasks: Task[]; onOpen: (id: string) => v
 }
 
 export default function Tasks() {
+  usePageTitle("Dashboard · Tasks");
   const { persona, tasks } = useClub();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState<(typeof views)[number]>("Board");

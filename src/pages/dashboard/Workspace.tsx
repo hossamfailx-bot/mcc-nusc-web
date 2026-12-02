@@ -3,21 +3,25 @@ import { Link } from "react-router";
 import { Building2, FileText, Megaphone, Send } from "lucide-react";
 import { DashHeader, Panel, StatCard } from "@/components/dashboard";
 import { useToast } from "@/components/toast";
-import { Avatar, EmptyState, ProgressBar, StatusBadge } from "@/components/ui";
-import { departmentBySlug, departments, upcomingEvents } from "@/data/site";
+import { Avatar, Cover, EmptyState, ProgressBar, StatusBadge } from "@/components/ui";
+import { upcomingEvents } from "@/data/site";
 import { roleLabels } from "@/data/workspace";
 import { canSeeFile, canSeeTask, isOrgWide, isOverdue } from "@/lib/access";
+import { useContent } from "@/lib/content";
 import { audienceLabel, canSeeAnnouncement, useClub } from "@/lib/store";
-import { asset, formatDate, relativeTime } from "@/lib/utils";
+import { formatDate, relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 export default function Workspace() {
+  usePageTitle("Dashboard · Workspace");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;
+  const { departments } = useContent();
   const scopes = isOrgWide(persona) ? departments : departments.filter((d) => d.slug === persona.department);
   const [selected, setSelected] = useState(scopes[0]?.slug ?? "");
   const slug = scopes.some((d) => d.slug === selected) ? selected : (scopes[0]?.slug ?? "");
-  const department = departmentBySlug(slug);
+  const department = departments.find((d) => d.slug === slug);
 
   if (!department) return <EmptyState icon={Building2} title="No department workspace" text="Your account isn’t assigned to a department yet." />;
 
@@ -64,19 +68,21 @@ export default function Workspace() {
       />
 
       <section className="relative isolate overflow-hidden rounded-3xl">
-        <img src={asset(department.image)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <Cover src={department.image} accent={department.accent} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#030816]/90 via-[#030816]/70 to-[#030816]/20" />
         <div className="grid gap-6 p-7 text-white md:grid-cols-[1fr_auto] md:items-end md:p-10">
           <div>
-            <p className="text-[10px] font-bold tracking-[0.16em] text-accent">DEPARTMENT {department.number} · 2026 / 2027 TERM</p>
+            <p className="text-[10px] font-bold tracking-[0.16em] text-accent">DEPARTMENT {department.number}</p>
             <h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] md:text-4xl">{department.name}</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">{department.description}</p>
+            {department.description && <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">{department.description}</p>}
           </div>
           <div className="flex gap-4">
             {[
               ["Head", department.head],
               ["Co-Head", department.coHead],
-            ].map(([role, name]) => (
+            ]
+              .filter(([, name]) => name)
+              .map(([role, name]) => (
               <div key={role} className="flex items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 backdrop-blur">
                 <Avatar name={name} size={30} />
                 <div>

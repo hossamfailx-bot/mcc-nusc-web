@@ -10,6 +10,7 @@ import { has, isOrgWide } from "@/lib/access";
 import { EASE } from "@/lib/motion";
 import { audienceLabel, canSeeAnnouncement, useClub } from "@/lib/store";
 import { relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const tabs = ["All", "Published", "Scheduled", "Draft", "Archived"] as const;
 
@@ -111,6 +112,7 @@ function ComposeModal({ open, onClose }: { open: boolean; onClose: () => void })
 }
 
 export default function Announcements() {
+  usePageTitle("Dashboard · Announcements");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;

@@ -10,6 +10,7 @@ import { has } from "@/lib/access";
 import { EASE } from "@/lib/motion";
 import { useClub } from "@/lib/store";
 import { cx, formatDate, isoDate, relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const valueTone = (value: string) => (value === "Yes" || value === "All" ? "green" : value.startsWith("No") ? "slate" : "amber");
 
@@ -22,6 +23,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: () =
 }
 
 export default function Access() {
+  usePageTitle("Dashboard · Access");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;

@@ -4,16 +4,18 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTrans
 import { ArrowUpRight, HeartHandshake, Lightbulb, Quote, Sparkles, Users } from "lucide-react";
 import { DepartmentCard, EventTile, NewsCard } from "@/components/cards";
 import { Logo } from "@/components/Logo";
-import { Avatar, AvatarStack, BinaryField, Countdown, Counter, Marquee, SectionIntro, StatusBadge } from "@/components/ui";
-import { departments, eventStart, news, pastEvents, projects, stats, testimonials, topics, upcomingEvents } from "@/data/site";
+import { Avatar, BinaryField, Countdown, Counter, Marquee, SectionIntro, StatusBadge } from "@/components/ui";
+import { eventStart, pastEvents, upcomingEvents } from "@/data/site";
+import { useContent } from "@/lib/content";
 import { EASE, reveal, trackPointer } from "@/lib/motion";
-import { useClub } from "@/lib/store";
+import { usePageTitle } from "@/lib/title";
 import { asset, cx } from "@/lib/utils";
 
 const headline = ["Your ideas.", "Our community.", "Real impact."];
 
 function Hero() {
-  const { events } = useClub();
+  const { events, settings } = useContent();
+  const { stats } = settings;
   const next = upcomingEvents(events)[0];
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -81,14 +83,6 @@ function Hero() {
                 Explore our events
               </Link>
             </motion.div>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.8 }} className="mt-10 flex items-center gap-4">
-              <AvatarStack names={["Aya Mohamed", "Omar Hassan", "Jana Ashraf", "Youssef Adel", "Laila Samir"]} max={5} size={34} />
-              <p className="text-xs leading-5 text-muted">
-                <span className="font-semibold text-ink">148+ students</span> already learning
-                <br />
-                and building together.
-              </p>
-            </motion.div>
           </motion.div>
 
           <div
@@ -111,7 +105,7 @@ function Hero() {
               <motion.div style={{ y: imageY }} className="relative overflow-hidden rounded-[32px] border-[6px] border-surface bg-surface shadow-[0_50px_120px_-50px_var(--shadow)]">
                 <motion.img
                   src={asset("images/hero-hackathon.webp")}
-                  alt="MCC NUSC students collaborating at a Build Night"
+                  alt="MCC NUSC students collaborating"
                   fetchPriority="high"
                   decoding="async"
                   initial={{ scale: 1.15 }}
@@ -120,7 +114,6 @@ function Hero() {
                   className="aspect-[1.08] w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030816]/60 via-transparent to-transparent" />
-                <p className="absolute bottom-5 left-6 text-[10px] font-bold tracking-[0.16em] text-accent">BUILD NIGHT · NOV 2026</p>
               </motion.div>
 
               <div style={{ transform: "translateZ(70px)" }} className="absolute -left-8 -top-10 hidden sm:block">
@@ -154,16 +147,18 @@ function Hero() {
           </div>
         </div>
 
-        <motion.div {...reveal(0.1)} className="mt-28 grid grid-cols-2 border-y border-line-strong md:grid-cols-4 md:divide-x md:divide-line-strong">
-          {stats.map((stat) => (
-            <div key={stat.label} className="py-6 md:px-6 md:first:pl-0">
-              <p className="text-3xl font-bold tracking-[-0.04em] text-ink md:text-4xl">
-                <Counter to={stat.value} suffix={stat.suffix} />
-              </p>
-              <p className="mt-1 text-xs font-medium text-muted">{stat.label}</p>
-            </div>
-          ))}
-        </motion.div>
+        {stats.length > 0 && (
+          <motion.div {...reveal(0.1)} className="mt-28 grid grid-cols-2 border-y border-line-strong md:grid-cols-4 md:divide-x md:divide-line-strong">
+            {stats.map((stat) => (
+              <div key={stat.label} className="py-6 md:px-6 md:first:pl-0">
+                <p className="text-3xl font-bold tracking-[-0.04em] text-ink md:text-4xl">
+                  <Counter to={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="mt-1 text-xs font-medium text-muted">{stat.label}</p>
+              </div>
+            ))}
+          </motion.div>
+        )}
       </div>
     </section>
   );
@@ -207,10 +202,10 @@ function Intro() {
 
         <div className="grid h-[540px] grid-cols-2 grid-rows-2 gap-4">
           <motion.div {...reveal()} className="group row-span-2 overflow-hidden rounded-3xl">
-            <img src={asset("assets/37156.webp")} alt="Students laughing together around a table" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
+            <img src={asset("images/community.webp")} alt="Students laughing together around a table" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
           </motion.div>
           <motion.div {...reveal(0.1)} className="group overflow-hidden rounded-3xl">
-            <img src={asset("images/dept-learning.webp")} alt="A student explaining a diagram to classmates" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
+            <img src={asset("images/learning.webp")} alt="A student explaining a diagram to classmates" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
           </motion.div>
           <motion.div {...reveal(0.2)} className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#075fe4] to-[#0a3aa8] p-6 text-white">
             <BinaryField light className="opacity-70" />
@@ -228,6 +223,7 @@ function Intro() {
 }
 
 function DepartmentsPreview() {
+  const { departments } = useContent();
   return (
     <section className="section-pad bg-page-alt">
       <div className="page-wrap">
@@ -250,7 +246,7 @@ function DepartmentsPreview() {
 }
 
 function EventsPreview() {
-  const { events } = useClub();
+  const { events } = useContent();
   const [featured, ...rest] = upcomingEvents(events);
   if (!featured) return null;
   return (
@@ -294,8 +290,10 @@ function EventsPreview() {
 }
 
 function Impact() {
-  const { events } = useClub();
-  const attended = pastEvents(events).reduce((sum, event) => sum + (event.attended ?? 0), 0);
+  const { events, projects } = useContent();
+  const past = pastEvents(events);
+  const attended = past.reduce((sum, event) => sum + (event.attended ?? 0), 0);
+  if (!projects.length && !past.length) return null;
   return (
     <section className="section-pad relative overflow-hidden bg-deep text-on-deep">
       <BinaryField light className="opacity-50" />
@@ -327,7 +325,7 @@ function Impact() {
           <motion.div {...reveal(0.2)} className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/5 py-6 sm:col-span-2">
             {[
               { value: projects.length, label: "Student projects" },
-              { value: pastEvents(events).length, label: "Events delivered" },
+              { value: past.length, label: "Events delivered" },
               { value: attended, label: "Seats filled" },
             ].map((item) => (
               <div key={item.label} className="px-4 text-center">
@@ -345,6 +343,8 @@ function Impact() {
 }
 
 function NewsPreview() {
+  const { news } = useContent();
+  if (!news.length) return null;
   return (
     <section className="section-pad bg-page-alt">
       <div className="page-wrap">
@@ -367,12 +367,15 @@ function NewsPreview() {
 }
 
 function Voices() {
+  const { testimonials } = useContent();
   const [index, setIndex] = useState(0);
   useEffect(() => {
+    if (testimonials.length < 2) return;
     const id = window.setInterval(() => setIndex((value) => (value + 1) % testimonials.length), 6500);
     return () => window.clearInterval(id);
-  }, []);
+  }, [testimonials.length]);
   const item = testimonials[index];
+  if (!item) return null;
   return (
     <section className="section-pad bg-page">
       <div className="page-wrap">
@@ -445,10 +448,12 @@ export function JoinCta() {
 }
 
 export default function Home() {
+  usePageTitle();
+  const { topics } = useContent().settings;
   return (
     <>
       <Hero />
-      <Marquee items={topics} />
+      {topics.length > 0 && <Marquee items={topics} />}
       <Intro />
       <DepartmentsPreview />
       <EventsPreview />

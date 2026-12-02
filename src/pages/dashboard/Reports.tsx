@@ -4,12 +4,14 @@ import { CalendarDays, Download, FolderKanban, ListChecks, Printer, TriangleAler
 import { DashHeader, Panel, StatCard } from "@/components/dashboard";
 import { useToast } from "@/components/toast";
 import { ProgressBar } from "@/components/ui";
-import { departmentBySlug, departments, projects, upcomingEvents } from "@/data/site";
+import { departmentBySlug, departments, upcomingEvents } from "@/data/site";
+import { useContent } from "@/lib/content";
 import type { TaskStatus } from "@/data/workspace";
 import { has, isOrgWide, isOverdue, terminalStatuses } from "@/lib/access";
 import { EASE } from "@/lib/motion";
 import { useClub } from "@/lib/store";
 import { download, isoDate, toCsv } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const statusColors: [TaskStatus, string][] = [
   ["To Do", "#94a3b8"],
@@ -59,7 +61,9 @@ function Donut({ value, total }: { value: number; total: number }) {
 }
 
 export default function Reports() {
+  usePageTitle("Dashboard · Reports");
   const club = useClub();
+  const { projects } = useContent();
   const toast = useToast();
   const { persona } = club;
   const orgWide = isOrgWide(persona);

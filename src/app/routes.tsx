@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router";
 import { LoaderCircle } from "lucide-react";
+import { RouteError } from "@/components/states";
 import SiteLayout from "@/layouts/SiteLayout";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: SiteLayout,
     HydrateFallback: RouteFallback,
+    ErrorBoundary: RouteError,
     children: [
       { index: true, Component: Home },
       { path: "about", lazy: page(() => import("@/pages/About")) },
@@ -36,10 +38,11 @@ export const router = createBrowserRouter([
       { path: "*", Component: NotFound },
     ],
   },
-  { path: "/login", HydrateFallback: RouteFallback, lazy: page(() => import("@/pages/Login")) },
+  { path: "/login", HydrateFallback: RouteFallback, ErrorBoundary: RouteError, lazy: page(() => import("@/pages/Login")) },
   {
     path: "/dashboard",
     HydrateFallback: RouteFallback,
+    ErrorBoundary: RouteError,
     lazy: page(() => import("@/layouts/DashboardLayout")),
     children: [
       { index: true, lazy: page(() => import("@/pages/dashboard/Overview")) },

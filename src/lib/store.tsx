@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { departmentBySlug, seedEvents, type ClubEvent, type EventCategory } from "@/data/site";
+import { departmentBySlug, type ClubEvent, type EventCategory } from "@/data/site";
 import {
   personas,
   roleLabels,
@@ -23,7 +23,7 @@ import {
   type Task,
 } from "@/data/workspace";
 import { transitions, type TaskAction } from "./access";
-import { randomCode, stamp } from "./utils";
+import { stamp } from "./utils";
 
 type State = {
   session: boolean;
@@ -53,15 +53,13 @@ export type NewTask = {
   checklist: string[];
 };
 
-export type NewApplication = Omit<Application, "ref" | "status" | "submitted" | "notes" | "interview" | "converted">;
-
 const STORAGE_KEY = "mcc-nusc-preview-v1";
 
 const seed = (): State => ({
   session: false,
   role: "president",
   ...seedWorkspace(),
-  events: seedEvents,
+  events: [],
   registrations: [],
   messages: [],
 });
@@ -77,16 +75,6 @@ function load(): State {
 }
 
 const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-
-const contactRoutes: Record<string, string> = {
-  "Joining the club": "recruitment@ (People & Operations)",
-  "Events & activities": "events@ (Events)",
-  "Partnerships & speakers": "relations@ (Public Relations)",
-  "Media & press": "media@ (Creative & Media)",
-  "Something else": "hello@ (Leadership)",
-};
-
-export const contactTopics = Object.keys(contactRoutes);
 
 export const audienceLabel = (audience: Audience) =>
   audience.type === "all"
@@ -199,20 +187,6 @@ function useClubState() {
         update((s) => ({
           tasks: s.tasks.map((t) => (t.id === id ? { ...t, comments: [...t.comments, { at: stamp(), actor: actor(s), text }] } : t)),
         })),
-
-      submitApplication: (input: NewApplication) => {
-        const s = current.current;
-        if (s.applications.some((a) => a.email.toLowerCase() === input.email.toLowerCase() && a.status !== "Withdrawn")) {
-          return { ok: false as const, error: "An application with this email already exists for this recruitment campaign." };
-        }
-        const next = Math.max(0, ...s.applications.map((a) => Number(a.ref.split("-")[2]) || 0)) + 1;
-        const ref = `MCC-26-${String(next).padStart(4, "0")}`;
-        update((s) => ({
-          applications: [{ ...input, ref, status: "Submitted", submitted: stamp(), notes: [] }, ...s.applications],
-          notifications: notify(s, `New application received: ${ref}`, ["president", "vp"], "/dashboard/recruitment"),
-        }));
-        return { ok: true as const, ref };
-      },
 
       setApplicationStatus: (ref: string, status: ApplicationStatus, interview?: string) =>
         update((s) => ({
@@ -358,7 +332,7 @@ function useClubState() {
               description: input.summary,
               eligibility: "Open to all NUSC students.",
               registered: 0,
-              image: departmentBySlug(input.department)?.image ?? "assets/37156.webp",
+              image: "",
               status: "Draft",
               agenda: [],
             },
@@ -378,31 +352,8 @@ function useClubState() {
           };
         }),
 
-      registerForEvent: (slug: string, name: string, email: string) => {
-        const s = current.current;
-        const event = s.events.find((e) => e.slug === slug);
-        if (!event) return { ok: false as const, error: "This event could not be found." };
-        if (s.registrations.some((r) => r.event === slug && r.email.toLowerCase() === email.toLowerCase())) {
-          return { ok: false as const, error: "You're already registered for this event with this email." };
-        }
-        const waitlisted = event.registered >= event.capacity;
-        const code = randomCode("EVT", 5);
-        update((s) => ({
-          registrations: [{ id: uid("R"), event: slug, name, email, code, at: stamp(), attended: false, waitlisted }, ...s.registrations],
-          events: s.events.map((e) => (e.slug === slug && !waitlisted ? { ...e, registered: e.registered + 1 } : e)),
-        }));
-        return { ok: true as const, code, waitlisted };
-      },
-
       toggleAttendance: (id: string) =>
         update((s) => ({ registrations: s.registrations.map((r) => (r.id === id ? { ...r, attended: !r.attended } : r)) })),
-
-      sendMessage: (input: { name: string; email: string; topic: string; message: string }) => {
-        const ticket = randomCode("MSG", 5);
-        const routedTo = contactRoutes[input.topic] ?? contactRoutes["Something else"];
-        update((s) => ({ messages: [{ ...input, ticket, routedTo, at: stamp() }, ...s.messages] }));
-        return { ticket, routedTo };
-      },
 
       recordAudit: (action: string, target: string, scope: string) => update((s) => ({ audit: log(s, action, target, scope) })),
 

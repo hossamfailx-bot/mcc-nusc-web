@@ -3,13 +3,17 @@ import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, LockKeyhole, MapPin, ShieldCheck, Users } from "lucide-react";
 import { RevealTitle, SectionIntro } from "@/components/ui";
-import { faqs, socials } from "@/data/site";
+import { contactTopics } from "@/data/site";
+import { useContent } from "@/lib/content";
+import { sendMessage } from "@/lib/submissions";
+import { usePageTitle } from "@/lib/title";
 import { EASE, reveal } from "@/lib/motion";
-import { contactTopics, useClub } from "@/lib/store";
 import { cx } from "@/lib/utils";
 
 function Faq() {
+  const { faqs } = useContent().settings;
   const [open, setOpen] = useState(0);
+  if (!faqs.length) return null;
   return (
     <section className="section-pad bg-page">
       <div className="page-wrap grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
@@ -37,13 +41,15 @@ function Faq() {
 }
 
 export default function Contact() {
-  const { sendMessage } = useClub();
+  usePageTitle("Contact");
+  const { socials } = useContent().settings;
   const loadedAt = useRef(Date.now());
   const [form, setForm] = useState({ name: "", email: "", topic: "", message: "", consent: false, company: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sent, setSent] = useState<{ ticket: string; routedTo: string } | null>(null);
+  const [sent, setSent] = useState<{ ticket: string } | null>(null);
+  const [sending, setSending] = useState(false);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (form.name.trim().length < 2) next.name = "Please tell us your name.";
@@ -55,7 +61,15 @@ export default function Contact() {
     if (form.company || Date.now() - loadedAt.current < 2500) next.message = "Our spam protection flagged this as automated. Please wait a moment and try again.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    setSent(sendMessage({ name: form.name.trim(), email: form.email.trim(), topic: form.topic, message: form.message.trim() }));
+    setSending(true);
+    try {
+      const result = await sendMessage({ name: form.name.trim(), email: form.email.trim(), topic: form.topic, message: form.message.trim() });
+      setSent({ ticket: result.ticket });
+    } catch (error) {
+      setErrors({ message: error instanceof Error ? error.message : "Something went wrong. Please try again." });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -115,10 +129,6 @@ export default function Contact() {
                       <span className="text-muted">Ticket</span>
                       <span className="font-mono font-bold text-ink">{sent.ticket}</span>
                     </p>
-                    <p className="flex justify-between gap-4">
-                      <span className="text-muted">Routed to</span>
-                      <span className="text-right font-medium text-ink">{sent.routedTo}</span>
-                    </p>
                   </div>
                   <button
                     onClick={() => {
@@ -173,7 +183,7 @@ export default function Contact() {
                       <LockKeyhole size={11} /> Routed only to the authorized team mailbox
                     </span>
                   </div>
-                  <button type="submit" className="button-primary">
+                  <button type="submit" className="button-primary" disabled={sending}>
                     Send message <ArrowUpRight size={14} />
                   </button>
                 </motion.form>

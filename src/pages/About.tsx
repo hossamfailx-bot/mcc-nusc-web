@@ -3,9 +3,10 @@ import { Link } from "react-router";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRight, CircleCheck, Compass, HeartHandshake, Lightbulb, Target, Users } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { PageHero, SectionIntro } from "@/components/ui";
-import { leaders, milestones, values } from "@/data/site";
+import { Cover, PageHero, SectionIntro } from "@/components/ui";
+import { useContent } from "@/lib/content";
 import { reveal, trackPointer } from "@/lib/motion";
+import { usePageTitle } from "@/lib/title";
 import { asset } from "@/lib/utils";
 import { JoinCta } from "./Home";
 
@@ -54,6 +55,7 @@ function MissionVision() {
 }
 
 function HowWeGrow() {
+  const { values } = useContent().settings;
   const steps = [
     { icon: Lightbulb, title: "Learn by doing", text: "Workshops and peer-led sessions turn new concepts into practical skills." },
     { icon: Users, title: "Build with others", text: "Cross-team projects help students learn from different perspectives." },
@@ -90,14 +92,16 @@ function HowWeGrow() {
 }
 
 function Timeline() {
+  const { milestones } = useContent().settings;
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
   const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 25 });
+  if (!milestones.length) return null;
   return (
     <section className="section-pad bg-page-alt">
       <div className="page-wrap grid gap-14 lg:grid-cols-[.8fr_1.2fr]">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionIntro eyebrow="OUR STORY" title="Small beginnings, shared momentum." body="Approved milestones from the club’s first chapter." />
+          <SectionIntro eyebrow="OUR STORY" title="Small beginnings, shared momentum." body="The milestones that shaped the club." />
         </div>
         <div ref={ref} className="relative pl-12">
           <div className="absolute bottom-2 left-[11px] top-2 w-px bg-line-strong" />
@@ -119,20 +123,19 @@ function Timeline() {
 }
 
 function Leadership() {
+  const { leaders } = useContent();
+  if (!leaders.length) return null;
   return (
     <section className="section-pad bg-page">
       <div className="page-wrap">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionIntro eyebrow="THE PEOPLE BEHIND IT" title="Built by students, for students." />
-          <motion.p {...reveal(0.1)} className="text-xs text-faint">
-            Leadership team · 2026 / 2027 term · Published with approval
-          </motion.p>
         </div>
         <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {leaders.map((leader, index) => (
             <motion.article key={leader.name} {...reveal(index * 0.06)} className="group">
               <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-2">
-                <img src={asset(leader.image)} alt={leader.name} loading="lazy" className="h-full w-full object-cover grayscale-[40%] transition duration-700 group-hover:scale-105 group-hover:grayscale-0" />
+                <Cover src={leader.image} alt={leader.name} className="h-full w-full object-cover grayscale-[40%] transition duration-700 group-hover:scale-105 group-hover:grayscale-0" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030816]/90 via-[#030816]/10 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
                 <p className="absolute inset-x-3 bottom-3 translate-y-3 text-[11px] leading-5 text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">{leader.bio}</p>
               </div>
@@ -172,6 +175,8 @@ function Statement() {
 }
 
 export default function About() {
+  usePageTitle("About");
+  const { departments } = useContent();
   return (
     <>
       <PageHero
@@ -182,15 +187,14 @@ export default function About() {
           <div className="relative">
             <div className="absolute inset-8 rounded-[2rem] bg-brand/30 blur-3xl" />
             <div className="relative overflow-hidden rounded-[28px] border-[6px] border-surface shadow-[0_40px_100px_-45px_var(--shadow)]">
-              <img src={asset("assets/37156.webp")} alt="MCC NUSC members working together" loading="lazy" decoding="async" className="aspect-[1.25] w-full object-cover" />
+              <img src={asset("images/community.webp")} alt="MCC NUSC members working together" loading="lazy" decoding="async" className="aspect-[1.25] w-full object-cover" />
             </div>
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
               className="absolute -bottom-6 left-6 rounded-2xl border border-line bg-surface px-5 py-4 shadow-xl"
             >
-              <p className="text-[10px] font-bold tracking-[0.14em] text-brand-text">FOUNDED 2026</p>
-              <p className="mt-1 text-sm font-semibold text-ink">Six departments · one community</p>
+              <p className="text-sm font-semibold text-ink">{departments.length} teams · one community</p>
             </motion.div>
           </div>
         }

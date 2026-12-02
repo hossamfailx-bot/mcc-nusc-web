@@ -3,15 +3,17 @@ import { Link, useParams } from "react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, CalendarDays, CalendarPlus, Check, Clock, MapPin, Share2 } from "lucide-react";
 import { useToast } from "@/components/toast";
-import { Countdown, Modal, ProgressBar, RevealTitle, SectionIntro } from "@/components/ui";
-import { departmentBySlug, eventStart, type ClubEvent } from "@/data/site";
+import { Countdown, Cover, Modal, ProgressBar, RevealTitle, SectionIntro } from "@/components/ui";
+import { eventStart, type ClubEvent } from "@/data/site";
 import { EASE, reveal } from "@/lib/motion";
-import { useClub } from "@/lib/store";
-import { asset, download, eventIcs, formatDate, formatTime } from "@/lib/utils";
+import { useContent } from "@/lib/content";
+import { registerForEvent } from "@/lib/submissions";
+import { usePageTitle } from "@/lib/title";
+import { download, eventIcs, formatDate, formatTime } from "@/lib/utils";
 import NotFound from "./NotFound";
 
 function RegisterModal({ open, onClose, event }: { open: boolean; onClose: () => void; event: ClubEvent }) {
-  const { registerForEvent } = useClub();
+  const [sending, setSending] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", consent: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ code: string; waitlisted: boolean } | null>(null);
@@ -25,7 +27,7 @@ function RegisterModal({ open, onClose, event }: { open: boolean; onClose: () =>
     }, 300);
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (form.name.trim().length < 3) next.name = "Please enter your full name.";
@@ -33,9 +35,15 @@ function RegisterModal({ open, onClose, event }: { open: boolean; onClose: () =>
     if (!form.consent) next.consent = "Please accept the privacy notice to register.";
     setErrors(next);
     if (Object.keys(next).length) return;
-    const response = registerForEvent(event.slug, form.name.trim(), form.email.trim());
-    if (!response.ok) return setErrors({ email: response.error });
-    setResult({ code: response.code, waitlisted: response.waitlisted });
+    setSending(true);
+    try {
+      const response = await registerForEvent(event.slug, { name: form.name.trim(), email: form.email.trim() });
+      setResult({ code: response.code, waitlisted: Boolean(response.waitlisted) });
+    } catch (error) {
+      setErrors({ email: error instanceof Error ? error.message : "Something went wrong. Please try again." });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -86,7 +94,7 @@ function RegisterModal({ open, onClose, event }: { open: boolean; onClose: () =>
             <span>I agree to the privacy notice. My details are used only to manage this registration and are never published. *</span>
           </label>
           {errors.consent && <span className="field-error -mt-3">{errors.consent}</span>}
-          <button type="submit" className="button-primary w-full">
+          <button type="submit" className="button-primary w-full" disabled={sending}>
             Confirm registration <ArrowUpRight size={14} />
           </button>
         </form>
@@ -97,15 +105,18 @@ function RegisterModal({ open, onClose, event }: { open: boolean; onClose: () =>
 
 export default function EventDetail() {
   const { slug } = useParams();
-  const { events } = useClub();
+  const { events, departments } = useContent();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const event = events.find((item) => item.slug === slug && item.status !== "Draft");
+  usePageTitle(event?.title);
   if (!event) return <NotFound />;
 
-  const department = departmentBySlug(event.department);
+  const department = departments.find((item) => item.slug === event.department);
   const ended = event.status === "Completed";
+  const limited = event.capacity > 0;
   const seatsLeft = Math.max(0, event.capacity - event.registered);
+  const full = limited && seatsLeft === 0;
 
   const share = async () => {
     try {
@@ -119,7 +130,9 @@ export default function EventDetail() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <motion.img src={asset(event.image)} alt="" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: EASE }} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <motion.div initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: EASE }} className="absolute inset-0 -z-10">
+          <Cover src={event.image} className="h-full w-full object-cover" />
+        </motion.div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#030816] via-[#030816]/80 to-[#030816]/40" />
         <div className="page-wrap py-16 text-white md:py-28">
           <Link to="/events" className="inline-flex items-center gap-2 text-xs font-semibold text-white/70 transition hover:gap-3 hover:text-white">
@@ -150,7 +163,7 @@ export default function EventDetail() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-8 flex flex-wrap gap-3">
             {!ended && (
               <button onClick={() => setOpen(true)} className="button-light">
-                {seatsLeft > 0 ? "Register now" : "Join the waitlist"} <ArrowUpRight size={14} />
+                {full ? "Join the waitlist" : "Register now"} <ArrowUpRight size={14} />
               </button>
             )}
             {!ended && (
@@ -169,9 +182,11 @@ export default function EventDetail() {
         <div className="page-wrap grid gap-12 lg:grid-cols-[1.25fr_.75fr]">
           <div>
             <SectionIntro eyebrow="ABOUT THIS EVENT" title={event.summary} />
-            <motion.p {...reveal(0.1)} className="mt-6 text-base leading-8 text-muted">
-              {event.description}
-            </motion.p>
+            {event.description && (
+              <motion.p {...reveal(0.1)} className="mt-6 text-base leading-8 text-muted">
+                {event.description}
+              </motion.p>
+            )}
             {event.agenda.length > 0 && (
               <motion.div {...reveal(0.15)} className="mt-12">
                 <h3 className="text-xl font-semibold text-ink">Agenda</h3>
@@ -192,35 +207,49 @@ export default function EventDetail() {
               {ended ? (
                 <>
                   <p className="eyebrow">EVENT ENDED</p>
-                  <p className="mt-4 text-4xl font-bold tracking-[-0.04em] text-ink">{event.attended}</p>
-                  <p className="text-sm text-muted">students attended</p>
+                  {event.attended ? (
+                    <>
+                      <p className="mt-4 text-4xl font-bold tracking-[-0.04em] text-ink">{event.attended}</p>
+                      <p className="text-sm text-muted">students attended</p>
+                    </>
+                  ) : (
+                    <p className="mt-4 text-sm text-muted">Thanks to everyone who joined us.</p>
+                  )}
                 </>
               ) : (
                 <>
-                  <div className="flex items-baseline justify-between">
-                    <p className="text-sm font-semibold text-ink">{seatsLeft > 0 ? `${seatsLeft} seats left` : "Fully booked"}</p>
-                    <p className="text-xs text-muted">
-                      {event.registered}/{event.capacity} registered
-                    </p>
-                  </div>
-                  <ProgressBar value={event.registered} max={event.capacity} className="mt-3" />
+                  {limited ? (
+                    <>
+                      <div className="flex items-baseline justify-between">
+                        <p className="text-sm font-semibold text-ink">{full ? "Fully booked" : `${seatsLeft} seats left`}</p>
+                        <p className="text-xs text-muted">
+                          {event.registered}/{event.capacity} registered
+                        </p>
+                      </div>
+                      <ProgressBar value={event.registered} max={event.capacity} className="mt-3" />
+                    </>
+                  ) : (
+                    <p className="text-sm font-semibold text-ink">{event.registered} registered</p>
+                  )}
                   <div className="mt-6">
                     <Countdown to={eventStart(event)} />
                   </div>
                   <button onClick={() => setOpen(true)} className="button-primary mt-6 w-full">
-                    {seatsLeft > 0 ? "Register now" : "Join the waitlist"}
+                    {full ? "Join the waitlist" : "Register now"}
                   </button>
                   <p className="mt-3 text-center text-[11px] text-faint">Free · Confirmation code issued instantly</p>
                 </>
               )}
             </div>
-            <div className="dash-card p-6">
-              <p className="eyebrow">ELIGIBILITY</p>
-              <p className="mt-3 text-sm leading-6 text-ink-soft">{event.eligibility}</p>
-            </div>
+            {event.eligibility && (
+              <div className="dash-card p-6">
+                <p className="eyebrow">ELIGIBILITY</p>
+                <p className="mt-3 text-sm leading-6 text-ink-soft">{event.eligibility}</p>
+              </div>
+            )}
             {department && (
               <Link to={`/departments/${department.slug}`} className="dash-card group flex items-center gap-4 p-5 transition hover:border-line-strong">
-                <img src={asset(department.image)} alt="" loading="lazy" decoding="async" className="size-14 rounded-xl object-cover" />
+                <Cover src={department.image} accent={department.accent} className="size-14 rounded-xl object-cover" />
                 <div className="flex-1">
                   <p className="text-[10px] font-bold tracking-[0.1em] text-faint">ORGANIZED BY</p>
                   <p className="font-semibold text-ink">{department.name}</p>

@@ -3,16 +3,19 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { NewsCard } from "@/components/cards";
 import { useToast } from "@/components/toast";
-import { Avatar, Badge, RevealTitle } from "@/components/ui";
-import { news } from "@/data/site";
+import { Avatar, Badge, Cover, RevealTitle } from "@/components/ui";
+import { useContent } from "@/lib/content";
 import { EASE, reveal } from "@/lib/motion";
-import { asset, formatDate } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
+import { formatDate } from "@/lib/utils";
 import NotFound from "./NotFound";
 
 export default function NewsArticle() {
   const { slug } = useParams();
   const toast = useToast();
+  const { news } = useContent();
   const post = news.find((item) => item.slug === slug);
+  usePageTitle(post?.title);
   if (!post) return <NotFound />;
   const related = news.filter((item) => item.slug !== post.slug).slice(0, 3);
 
@@ -60,7 +63,7 @@ export default function NewsArticle() {
         </header>
         <div className="page-wrap max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.25, ease: EASE }} className="mt-10 overflow-hidden rounded-[28px]">
-            <img src={asset(post.cover)} alt="" className="aspect-[16/8] w-full object-cover" />
+            <Cover src={post.cover} className="aspect-[16/8] w-full object-cover" />
           </motion.div>
         </div>
         <div className="page-wrap max-w-3xl py-14 md:py-20">
@@ -77,6 +80,7 @@ export default function NewsArticle() {
           </div>
         </div>
       </article>
+      {related.length > 0 && (
       <section className="section-pad border-t border-line bg-page-alt">
         <div className="page-wrap">
           <h2 className="text-2xl font-bold tracking-[-0.03em] text-ink">Keep reading</h2>
@@ -87,6 +91,7 @@ export default function NewsArticle() {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }
