@@ -12,12 +12,12 @@ import { asset, cx } from "@/lib/utils";
 import { usePageTitle } from "@/lib/title";
 
 const testAccounts = [
-  { email: "president@mcc-nusc.edu", password: "Demo2026!", role: "president", label: "President · Nour Ahmed" },
-  { email: "vp@mcc-nusc.edu", password: "Demo2026!", role: "vp", label: "Vice President · Youssef Adel" },
-  { email: "head@mcc-nusc.edu", password: "Demo2026!", role: "head", label: "Department Head · Omar Hassan" },
-  { email: "cohead@mcc-nusc.edu", password: "Demo2026!", role: "cohead", label: "Co-Head · Hana Khaled" },
-  { email: "member@mcc-nusc.edu", password: "Demo2026!", role: "member", label: "Member · Mariam Hassan" },
-  { email: "techadmin@mcc-nusc.edu", password: "Demo2026!", role: "techadmin", label: "Technical Administrator · Ahmed Fathy" },
+  { email: "president@mcc-nusc.edu", password: "Demo2026!", role: "president", label: "President" },
+  { email: "vp@mcc-nusc.edu", password: "Demo2026!", role: "vp", label: "Vice President" },
+  { email: "head@mcc-nusc.edu", password: "Demo2026!", role: "head", label: "Department Head" },
+  { email: "cohead@mcc-nusc.edu", password: "Demo2026!", role: "cohead", label: "Co-Head" },
+  { email: "member@mcc-nusc.edu", password: "Demo2026!", role: "member", label: "Member" },
+  { email: "techadmin@mcc-nusc.edu", password: "Demo2026!", role: "techadmin", label: "Technical Administrator" },
 ] as const;
 
 export default function Login() {

@@ -92,12 +92,12 @@ export const rolePermissions: Record<RoleKey, Permission[]> = {
 export type Persona = { name: string; role: RoleKey; department: string | null; title: string };
 
 export const personas: Record<RoleKey, Persona> = {
-  president: { name: "Nour Ahmed", role: "president", department: null, title: "President" },
-  vp: { name: "Youssef Adel", role: "vp", department: null, title: "Vice President" },
-  head: { name: "Omar Hassan", role: "head", department: "technical", title: "Head · Technical" },
-  cohead: { name: "Hana Khaled", role: "cohead", department: "technical", title: "Co-Head · Technical" },
-  member: { name: "Mariam Hassan", role: "member", department: "technical", title: "Member · Technical" },
-  techadmin: { name: "Ahmed Fathy", role: "techadmin", department: null, title: "Technical Administrator" },
+  president: { name: "President", role: "president", department: null, title: "President" },
+  vp: { name: "Vice President", role: "vp", department: null, title: "Vice President" },
+  head: { name: "Head", role: "head", department: "technical", title: "Head · Technical" },
+  cohead: { name: "Co-Head", role: "cohead", department: "technical", title: "Co-Head · Technical" },
+  member: { name: "Member", role: "member", department: "technical", title: "Member · Technical" },
+  techadmin: { name: "Technical Administrator", role: "techadmin", department: null, title: "Technical Administrator" },
 };
 
 /** Capability matrix from spec §4 (President, VP, Head, Co-Head, Member, Tech Admin). */
