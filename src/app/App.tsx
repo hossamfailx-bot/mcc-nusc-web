@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { MotionConfig } from "framer-motion";
 import { RouterProvider } from "react-router";
 import { ToastProvider } from "@/components/toast";
+import { ContentProvider } from "@/lib/content";
 import { ClubProvider } from "@/lib/store";
 import { ThemeProvider } from "@/lib/theme";
 import { router } from "./routes";
@@ -61,7 +62,9 @@ export default function App() {
         <ToastProvider>
           <MotionConfig reducedMotion="user">
             <div className="app-shell">
-              <RouterProvider router={router} />
+              <ContentProvider>
+                <RouterProvider router={router} />
+              </ContentProvider>
             </div>
           </MotionConfig>
         </ToastProvider>

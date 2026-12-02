@@ -3,12 +3,14 @@ import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
 import { DepartmentCard } from "@/components/cards";
-import { PageHero, SectionIntro } from "@/components/ui";
-import { departmentBySlug, departments, quiz } from "@/data/site";
+import { Cover, PageHero, SectionIntro } from "@/components/ui";
+import { useContent } from "@/lib/content";
 import { EASE, reveal } from "@/lib/motion";
-import { asset } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 function Quiz() {
+  const { departments, settings } = useContent();
+  const { quiz } = settings;
   const [answers, setAnswers] = useState<string[]>([]);
   const step = answers.length;
   const done = step >= quiz.length;
@@ -20,15 +22,17 @@ function Quiz() {
     counts.forEach((count, slug) => {
       if (count > (counts.get(best) ?? 0)) best = slug;
     });
-    return departmentBySlug(best);
-  }, [answers]);
+    return departments.find((department) => department.slug === best);
+  }, [answers, departments]);
+
+  if (!quiz.length) return null;
 
   return (
     <section className="section-pad bg-cta">
       <div className="page-wrap grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
         <SectionIntro
           eyebrow="NOT SURE WHERE YOU FIT?"
-          title="Let’s find out in three questions."
+          title="Let’s find out in a few questions."
           body="Answer honestly — there are no wrong choices. You can share department preferences when you apply."
         />
         <motion.div {...reveal(0.1)} className="dash-card relative overflow-hidden p-6 shadow-[0_30px_80px_-50px_var(--shadow)] md:p-8">
@@ -62,7 +66,7 @@ function Quiz() {
             ) : (
               result && (
                 <motion.div key="result" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: EASE }} className="mt-7 grid gap-6 sm:grid-cols-[170px_1fr] sm:items-center">
-                  <img src={asset(result.image)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-2xl object-cover" />
+                  <Cover src={result.image} accent={result.accent} className="aspect-square w-full rounded-2xl object-cover" />
                   <div>
                     <p className="eyebrow">YOU MIGHT LOVE</p>
                     <h3 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-ink">{result.name}</h3>
@@ -87,6 +91,8 @@ function Quiz() {
 }
 
 export default function Departments() {
+  usePageTitle("Departments");
+  const { departments } = useContent();
   return (
     <>
       <PageHero

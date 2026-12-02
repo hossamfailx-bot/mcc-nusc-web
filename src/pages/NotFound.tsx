@@ -3,8 +3,10 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { BinaryField } from "@/components/ui";
 import { EASE } from "@/lib/motion";
+import { usePageTitle } from "@/lib/title";
 
 export default function NotFound() {
+  usePageTitle("Page not found");
   return (
     <section className="relative grid min-h-[72vh] place-items-center overflow-hidden bg-hero px-5 py-24 text-center">
       <BinaryField className="[mask-image:radial-gradient(circle,black,transparent_70%)]" />

@@ -10,6 +10,7 @@ import { has, inScope, isOrgWide } from "@/lib/access";
 import { EASE } from "@/lib/motion";
 import { useClub } from "@/lib/store";
 import { asset, cx, formatDate, formatTime, isoDate } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const allTabs = ["Upcoming", "Drafts", "Past"] as const;
 type Tab = (typeof allTabs)[number];
@@ -107,6 +108,7 @@ function CreateEventModal({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 export default function DashEvents() {
+  usePageTitle("Dashboard · Events");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;

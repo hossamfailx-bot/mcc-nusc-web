@@ -4,9 +4,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, PencilLine } from "lucide-react";
 import { useToast } from "@/components/toast";
 import { BinaryField, RevealTitle } from "@/components/ui";
-import { campaign, departmentBySlug, departments, faculties, studyYears } from "@/data/site";
+import { departmentBySlug, faculties, studyYears } from "@/data/site";
+import { useContent } from "@/lib/content";
 import { EASE } from "@/lib/motion";
-import { useClub } from "@/lib/store";
+import { submitApplication } from "@/lib/submissions";
+import { usePageTitle } from "@/lib/title";
 import { cx, formatDate } from "@/lib/utils";
 
 type Form = {
@@ -40,7 +42,10 @@ function Field({ label, error, children, className = "" }: { label: string; erro
 
 export default function Join() {
   const [params] = useSearchParams();
-  const { submitApplication } = useClub();
+  usePageTitle("Join the club");
+  const { departments, settings } = useContent();
+  const { campaign } = settings;
+  const [sending, setSending] = useState(false);
   const toast = useToast();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -87,29 +92,33 @@ export default function Join() {
     setStep(target);
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (step < 2) return goTo(step + 1);
     if (form.website) return; // silently drop bot submissions
     if (!validate(2)) return;
-    const result = submitApplication({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      studentCode: form.studentCode.trim() || undefined,
-      phone: form.phone.trim() || undefined,
-      faculty: form.faculty,
-      year: form.year,
-      preferences: [form.first, form.second].filter(Boolean),
-      experience: form.experience.trim(),
-      motivation: form.motivation.trim(),
-    });
-    if (!result.ok) {
+    setSending(true);
+    try {
+      const result = await submitApplication({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        studentCode: form.studentCode.trim() || undefined,
+        phone: form.phone.trim() || undefined,
+        faculty: form.faculty,
+        year: form.year,
+        preferences: [form.first, form.second].filter(Boolean),
+        experience: form.experience.trim(),
+        motivation: form.motivation.trim(),
+      });
+      setReference(result.ref);
+    } catch (error) {
       setDirection(-1);
       setStep(0);
-      setErrors({ email: result.error });
+      setErrors({ email: error instanceof Error ? error.message : "Something went wrong. Please try again." });
       return;
+    } finally {
+      setSending(false);
     }
-    setReference(result.ref);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -144,14 +153,16 @@ export default function Join() {
           <RevealTitle text={"Bring your\ncuriosity.\nFind your people."} className="mt-6 text-[clamp(2.6rem,5vw,4.2rem)] font-bold leading-[1.02] tracking-[-0.055em] text-ink" />
           <p className="mt-6 max-w-md leading-7 text-muted">You don’t need to have it all figured out. Tell us a little about yourself and what you’d like to explore.</p>
 
-          <div className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2 text-xs">
-            <span className="relative flex size-2.5">
-              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative size-2.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="font-semibold text-ink">{campaign.name}</span>
-            <span className="text-muted">· open until {formatDate(campaign.closes)}</span>
-          </div>
+          {campaign && (
+            <div className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2 text-xs">
+              <span className="relative flex size-2.5">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 opacity-60" />
+                <span className="relative size-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span className="font-semibold text-ink">{campaign.name}</span>
+              <span className="text-muted">· open until {formatDate(campaign.closes)}</span>
+            </div>
+          )}
 
           <ol className="mt-10 space-y-4">
             {steps.map((label, index) => {
@@ -370,7 +381,7 @@ export default function Join() {
                   ) : (
                     <span className="text-xs text-faint">Your information is not public.</span>
                   )}
-                  <button type="submit" className="button-primary">
+                  <button type="submit" className="button-primary" disabled={sending}>
                     {step < 2 ? (
                       <>
                         Continue <ArrowRight size={14} />

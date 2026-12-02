@@ -9,6 +9,7 @@ import { EASE } from "@/lib/motion";
 import { useClub } from "@/lib/store";
 import { ThemeToggle } from "@/lib/theme";
 import { asset, cx } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const testAccounts = [
   { email: "president@mcc-nusc.edu", password: "Demo2026!", role: "president", label: "President · Nour Ahmed" },
@@ -20,6 +21,7 @@ const testAccounts = [
 ] as const;
 
 export default function Login() {
+  usePageTitle("Member login");
   const { signIn } = useClub();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -59,7 +61,7 @@ export default function Login() {
         <RevealTitle text={"One community.\nA shared space\nto make it happen."} className="relative mt-8 text-5xl font-bold leading-[1.08] tracking-[-0.045em]" />
         <p className="relative mt-6 max-w-md leading-7 text-[#bfcef0]">Your tasks, your team, and your next big idea. All in one place.</p>
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3, ease: EASE }} className="relative mt-auto overflow-hidden rounded-2xl">
-          <img src={asset("assets/37156.webp")} alt="" className="aspect-[1.85] w-full object-cover" />
+          <img src={asset("images/community.webp")} alt="" className="aspect-[1.85] w-full object-cover" />
         </motion.div>
         <p className="relative mt-8 text-xs text-[#bfcef0]">Private by default. Connected by purpose.</p>
       </aside>

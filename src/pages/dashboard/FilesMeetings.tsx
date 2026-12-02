@@ -9,12 +9,14 @@ import { canManageTasks, canSeeFile, has, inScope, isOrgWide } from "@/lib/acces
 import { EASE } from "@/lib/motion";
 import { useClub } from "@/lib/store";
 import { formatDate, relativeTime } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 
 const tabs = ["Files", "Meetings"] as const;
 
 const scopeLabel = (scope: string) => (scope === "club" ? "Club-wide" : scope === "leadership" ? "Leadership" : (departmentBySlug(scope)?.name ?? scope));
 
 export default function FilesMeetings() {
+  usePageTitle("Dashboard · Files & meetings");
   const club = useClub();
   const toast = useToast();
   const { persona } = club;

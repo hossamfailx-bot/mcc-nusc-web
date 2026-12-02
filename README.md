@@ -15,40 +15,49 @@ Verify the production build:
 pnpm exec tsc --noEmit -p tsconfig.json && pnpm build
 ```
 
-## Demo accounts
+## Environment
 
-Authentication is a prototype stored in `localStorage`; it is **not** a production login system. Use any of these accounts with password `Demo2026!`:
+Copy `.env.example` to `.env` and fill in the Supabase project values:
 
-| Role | Email | Name |
-| --- | --- | --- |
-| President | `president@mcc-nusc.edu` | Nour Ahmed |
-| Vice President | `vp@mcc-nusc.edu` | Youssef Adel |
-| Department Head | `head@mcc-nusc.edu` | Omar Hassan |
-| Co-Head | `cohead@mcc-nusc.edu` | Hana Khaled |
-| Member | `member@mcc-nusc.edu` | Mariam Hassan |
-| Technical Administrator | `techadmin@mcc-nusc.edu` | Ahmed Fathy |
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
 
-The login page also has role-preview buttons. Dashboard menus and data change with the selected role.
+Without them the site still runs, with empty content and forms that report the backend is not connected.
 
 ## Structure
 
 ```
-public/            Static files served as-is: images/, assets/, brand/, favicon.png
+public/            Static files served as-is: images/, brand/, favicon.png
 src/app/           App shell and routes
 src/layouts/       SiteLayout (public) and DashboardLayout (members)
 src/pages/         Public pages; pages/dashboard/ holds the member dashboard
-src/components/    Shared UI
-src/data/          Seed and static content (site.ts, workspace.ts)
-src/lib/           store.tsx (data layer), access.ts (role rules), theme, motion, utils
+src/components/    Shared UI (ui.tsx, cards.tsx, states.tsx for loading/error screens)
+src/data/          Types and the fixed team list (site.ts); dashboard types and seeds (workspace.ts)
+src/lib/           content.tsx (Supabase content), submissions.ts (public forms), supabase.ts,
+                   store.tsx (dashboard data), access.ts (role rules), title.ts, theme, motion, utils
+supabase/          migrations/, seed.sql and a README with the table-to-page map
 ```
 
-## Backend handoff (Supabase)
+## Backend (Supabase)
 
-All data goes through `src/lib/store.tsx` (`useClub()`), which currently keeps everything in `localStorage` with seed data from `src/data/`. Replace its actions with Supabase queries and Auth; the pages only talk to `useClub()`. Role and scope rules in `src/lib/access.ts` are interface-only and must be enforced with Row Level Security.
+Public site: `ContentProvider` (`src/lib/content.tsx`) reads the tables in `supabase/migrations/` once on load; pages show a loading screen, then content, or an error screen with a retry button. Public forms call the three RPCs in `src/lib/submissions.ts`. Setup steps and the JSON shapes are in `supabase/README.md`.
+
+Everything is empty by default: add rows in Supabase and they show up on the site. The five teams (HR, PR, Events, Marketing, Technical) are fixed in `src/data/site.ts`; their descriptions, photos and leads come from `department_content`.
+
+Member dashboard: still a prototype on `localStorage` (`src/lib/store.tsx`, `useClub()`), starting empty. Its login and roles are interface-only and must be replaced with Supabase Auth and Row Level Security that mirrors `src/lib/access.ts`. The preview login uses password `Demo2026!` with `president@`, `vp@`, `head@`, `cohead@`, `member@` and `techadmin@` `mcc-nusc.edu`.
+
+## Deploy (Vercel)
+
+1. Import the repository; `vercel.json` sets the Vite build, output folder and the single-page-app rewrite.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under Project Settings → Environment Variables.
+3. Run `pnpm install` locally after dependency changes and commit `pnpm-lock.yaml`; Vercel installs with `--frozen-lockfile`.
 
 ## Notes
 
 - Dark/light theme is persisted locally and follows the system preference on first visit.
 - The binary background is global; the compact footer appears only on the home page.
-- Images are WebP in `public/`; reference them with `asset("images/...")`.
-- Page title, description and social tags come from `.figma/make/site.json`.
+- Images are WebP in `public/`; reference them with `asset("images/...")`. Images coming from Supabase are full URLs.
+- Tab titles are set per page with `usePageTitle()`; default title and social tags come from `.figma/make/site.json`.
+- `images/hero-hackathon.webp`, `images/community.webp` and `images/learning.webp` are placeholder photos from the design.

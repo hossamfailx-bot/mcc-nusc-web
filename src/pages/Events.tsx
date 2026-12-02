@@ -3,11 +3,12 @@ import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { EventRow } from "@/components/cards";
-import { Chips, Countdown, EmptyState, PageHero, SectionIntro } from "@/components/ui";
+import { Chips, Countdown, Cover, EmptyState, PageHero, SectionIntro } from "@/components/ui";
 import { eventStart, pastEvents, upcomingEvents, type ClubEvent } from "@/data/site";
 import { reveal } from "@/lib/motion";
-import { useClub } from "@/lib/store";
-import { asset, cx, formatDate, formatTime } from "@/lib/utils";
+import { useContent } from "@/lib/content";
+import { usePageTitle } from "@/lib/title";
+import { cx, formatDate, formatTime } from "@/lib/utils";
 
 const categories = ["All", "Workshop", "Community", "Tech talk"] as const;
 const modes = ["Any mode", "On campus", "Online"] as const;
@@ -19,7 +20,7 @@ function FeaturedEvent({ event }: { event: ClubEvent }) {
       <div className="page-wrap">
         <motion.div {...reveal()} className="grid overflow-hidden rounded-[28px] border border-line bg-surface lg:grid-cols-[1.1fr_.9fr]">
           <div className="group relative min-h-[320px] overflow-hidden">
-            <img src={asset(event.image)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-105" />
+            <Cover src={event.image} className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-105" />
           </div>
           <div className="flex flex-col justify-center p-8 md:p-12">
             <span className="w-fit rounded-full bg-surface-2 px-3 py-1 text-[10px] font-bold tracking-[0.1em] text-brand-text">FEATURED {event.category.toUpperCase()}</span>
@@ -123,8 +124,10 @@ function EventCalendar({ events }: { events: ClubEvent[] }) {
 }
 
 export default function Events() {
-  const { events } = useClub();
+  usePageTitle("Events");
+  const { events } = useContent();
   const upcoming = upcomingEvents(events);
+  const past = pastEvents(events);
   const featured = upcoming.find((event) => event.featured) ?? upcoming[0];
   const [category, setCategory] = useState<(typeof categories)[number]>("All");
   const [mode, setMode] = useState<(typeof modes)[number]>("Any mode");
@@ -158,9 +161,12 @@ export default function Events() {
                     <EventRow key={event.slug} event={event} index={index} />
                   ))}
                 </AnimatePresence>
-                {filtered.length === 0 && (
-                  <EmptyState icon={CalendarDays} title="No events match these filters" text="Try another category or mode — new sessions are added every week." />
-                )}
+                {filtered.length === 0 &&
+                  (upcoming.length === 0 ? (
+                    <EmptyState icon={CalendarDays} title="No upcoming events yet" text="New sessions will appear here as soon as they are announced." />
+                  ) : (
+                    <EmptyState icon={CalendarDays} title="No events match these filters" text="Try another category or mode." />
+                  ))}
               </div>
             ) : (
               <EventCalendar events={filtered} />
@@ -169,20 +175,22 @@ export default function Events() {
         </div>
       </section>
 
+      {past.length > 0 && (
       <section className="section-pad bg-page-alt">
         <div className="page-wrap">
           <SectionIntro eyebrow="FROM THE ARCHIVE" title="Moments we’re proud of." body="Photos are shared only with the consent of the participants pictured." />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {pastEvents(events).map((event, index) => (
+            {past.map((event, index) => (
               <motion.div key={event.slug} {...reveal(index * 0.08)}>
                 <Link to={`/events/${event.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl">
-                  <img src={asset(event.image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-110" />
+                  <Cover src={event.image} className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-110" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#030816]/90 via-[#030816]/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 text-white">
                     <p className="text-[10px] font-bold tracking-[0.14em] text-accent">{formatDate(event.date, { month: "long", year: "numeric" }).toUpperCase()}</p>
                     <h3 className="mt-2 text-xl font-semibold">{event.title}</h3>
                     <p className="mt-1 text-xs text-white/70">
-                      {event.attended} attended · {event.category}
+                      {event.attended ? `${event.attended} attended · ` : ""}
+                      {event.category}
                     </p>
                   </div>
                 </Link>
@@ -191,6 +199,7 @@ export default function Events() {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -1,28 +1,30 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, CircleCheck, Trophy } from "lucide-react";
-import { ProjectCard, ProjectVisual } from "@/components/cards";
-import { Chips, Counter, Modal, PageHero, SectionIntro, StatusBadge } from "@/components/ui";
-import { departments, pastEvents, projects, type Project } from "@/data/site";
+import { ArrowUpRight, CircleCheck, FolderOpen, Trophy } from "lucide-react";
+import { ProjectCard } from "@/components/cards";
+import { Chips, Counter, Cover, EmptyState, Modal, PageHero, SectionIntro, StatusBadge } from "@/components/ui";
+import { pastEvents, type Project } from "@/data/site";
+import { useContent } from "@/lib/content";
 import { reveal } from "@/lib/motion";
-import { useClub } from "@/lib/store";
+import { usePageTitle } from "@/lib/title";
 import { formatDate } from "@/lib/utils";
 
 const filters = ["All projects", "Product & technology", "Community"] as const;
 
 function Achievements() {
-  const { events } = useClub();
+  const { events, projects, departments } = useContent();
   const past = pastEvents(events);
   const items = [
-    { value: departments.length, label: "Departments launched", text: "Six teams, one shared mission — opened in November 2026." },
-    { value: past.reduce((sum, event) => sum + (event.attended ?? 0), 0), label: "Seats filled at our events", text: `Across ${past.length} events, from Welcome Day to Build Night.` },
-    { value: projects.length, label: "Student-led projects", text: "From concept to pilot — always built by mixed teams." },
+    { value: departments.length, label: "Teams", text: "Each team has its own focus and shares one mission." },
+    { value: past.reduce((sum, event) => sum + (event.attended ?? 0), 0), label: "Seats filled at our events", text: `Across ${past.length} completed ${past.length === 1 ? "event" : "events"}.` },
+    { value: projects.length, label: "Student-led projects", text: "Always built by mixed teams." },
   ];
+  if (!projects.length && !past.length) return null;
   return (
     <section className="section-pad bg-page">
       <div className="page-wrap">
-        <SectionIntro eyebrow="ACHIEVEMENTS" title="Milestones approved for publication." />
+        <SectionIntro eyebrow="ACHIEVEMENTS" title="What we have done so far." />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {items.map((item, index) => (
             <motion.div key={item.label} {...reveal(index * 0.08)} className="rounded-2xl border border-line bg-surface p-7">
@@ -50,6 +52,8 @@ function Achievements() {
 }
 
 export default function Projects() {
+  usePageTitle("Projects");
+  const { projects } = useContent();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All projects");
   const [open, setOpen] = useState<Project | null>(null);
   const list = projects.filter((project) => filter === "All projects" || project.category === filter);
@@ -71,6 +75,11 @@ export default function Projects() {
               <ProjectCard key={project.slug} project={project} onOpen={() => setOpen(project)} />
             ))}
           </AnimatePresence>
+          {!list.length && (
+            <div className="md:col-span-2">
+              <EmptyState icon={FolderOpen} title="No projects yet" text="Student projects will appear here once the team publishes them." />
+            </div>
+          )}
         </div>
       </section>
 
@@ -93,8 +102,8 @@ export default function Projects() {
       <Modal open={!!open} onClose={() => setOpen(null)} title={open?.title ?? ""} description={open?.label} size="lg">
         {open && (
           <div>
-            <div className={`${open.tint} group flex aspect-[2.2] flex-col justify-center overflow-hidden rounded-2xl`}>
-              <ProjectVisual project={open} />
+            <div className="aspect-[2.2] overflow-hidden rounded-2xl">
+              <Cover src={open.image} className="h-full w-full object-cover" />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-2">
               <StatusBadge status={open.status} />
@@ -109,9 +118,7 @@ export default function Projects() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 rounded-xl bg-page-alt px-4 py-3 text-xs text-muted">
-              Team credits · {open.team.join(" + ")} · Concept project, awaiting publication approval.
-            </p>
+            {open.team.length > 0 && <p className="mt-6 rounded-xl bg-page-alt px-4 py-3 text-xs text-muted">Team credits · {open.team.join(" + ")}</p>}
           </div>
         )}
       </Modal>

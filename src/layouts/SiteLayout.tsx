@@ -3,8 +3,9 @@ import { Link, NavLink, useLocation, useOutlet } from "react-router";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, ArrowUp, ArrowUpRight, Mail, MapPin, Menu, X } from "lucide-react";
 import { Logo, LogoLink } from "@/components/Logo";
+import { ErrorState, LoadingState } from "@/components/states";
 import { BinaryField } from "@/components/ui";
-import { socials } from "@/data/site";
+import { useContent, useContentState } from "@/lib/content";
 import { EASE } from "@/lib/motion";
 import { ThemeToggle } from "@/lib/theme";
 import { cx } from "@/lib/utils";
@@ -111,6 +112,7 @@ function Header() {
 }
 
 function Footer({ compact = false }: { compact?: boolean }) {
+  const { socials } = useContent().settings;
   return (
     <footer className="relative overflow-hidden bg-deep text-on-deep dark:border-t dark:border-line dark:bg-[#030816]">
       <BinaryField className={cx("opacity-25 [mask-image:linear-gradient(to_top,black,transparent_80%)]", compact && "opacity-10")} />
@@ -219,6 +221,7 @@ export default function SiteLayout() {
   const location = useLocation();
   const outlet = useOutlet();
   const isHome = location.pathname === "/";
+  const content = useContentState();
   return (
     <>
       <ScrollProgress />
@@ -231,7 +234,7 @@ export default function SiteLayout() {
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.35, ease: EASE }}
         >
-          {outlet}
+          {content.status === "loading" ? <LoadingState /> : content.status === "error" ? <ErrorState message={content.message} onRetry={content.reload} /> : outlet}
         </motion.main>
       </AnimatePresence>
       <Footer compact={isHome} />

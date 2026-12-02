@@ -1,8 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useInView } from "framer-motion";
 import { Sparkles, X, type LucideIcon } from "lucide-react";
 import { EASE, reveal } from "@/lib/motion";
-import { cx, initials } from "@/lib/utils";
+import { asset, cx, initials } from "@/lib/utils";
+
+/* -------------------------------- Images -------------------------------- */
+
+/** An image that degrades to a tinted block while the backend has not supplied a picture yet. */
+export function Cover({ src, accent, className, alt = "", ...rest }: { src?: string | null; accent?: string } & ImgHTMLAttributes<HTMLImageElement>) {
+  const url = asset(src);
+  if (!url) {
+    return <div aria-hidden="true" className={cx("bg-surface-2", className)} style={accent ? { background: `linear-gradient(135deg, ${accent}55, ${accent}12)` } : undefined} />;
+  }
+  return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} {...rest} />;
+}
 
 /* ------------------------------ Typography ----------------------------- */
 
