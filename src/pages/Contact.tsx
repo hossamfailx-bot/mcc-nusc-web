@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, ChevronDown, LockKeyhole, MapPin, ShieldCheck, Use
 import { RevealTitle, SectionIntro } from "@/components/ui";
 import { contactTopics } from "@/data/site";
 import { useContent } from "@/lib/content";
+import { dashboardEnabled } from "@/lib/features";
 import { sendMessage } from "@/lib/submissions";
 import { usePageTitle } from "@/lib/title";
 import { EASE, reveal } from "@/lib/motion";
@@ -95,16 +96,18 @@ export default function Contact() {
                   </p>
                 </div>
               </motion.div>
-              <motion.div {...reveal(0.15)} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
-                <Users size={20} className="mt-0.5 shrink-0 text-brand-text" />
-                <div>
-                  <p className="font-semibold text-ink">For current members</p>
-                  <p className="mt-1 text-sm leading-6 text-muted">Use your dashboard for private club work, member support, and department questions.</p>
-                  <Link to="/login" className="text-link mt-3">
-                    Member login <ArrowUpRight size={13} />
-                  </Link>
-                </div>
-              </motion.div>
+              {dashboardEnabled && (
+                <motion.div {...reveal(0.15)} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+                  <Users size={20} className="mt-0.5 shrink-0 text-brand-text" />
+                  <div>
+                    <p className="font-semibold text-ink">For current members</p>
+                    <p className="mt-1 text-sm leading-6 text-muted">Use your dashboard for private club work, member support, and department questions.</p>
+                    <Link to="/login" className="text-link mt-3">
+                      Member login <ArrowUpRight size={13} />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
               {socials.map((social) => (

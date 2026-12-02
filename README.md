@@ -46,7 +46,7 @@ Public site: `ContentProvider` (`src/lib/content.tsx`) reads the tables in `supa
 
 Everything is empty by default: add rows in Supabase and they show up on the site. The five teams (HR, PR, Events, Marketing, Technical) are fixed in `src/data/site.ts`; their descriptions, photos and leads come from `department_content`.
 
-Member dashboard: still a prototype on `localStorage` (`src/lib/store.tsx`, `useClub()`), starting empty. Its login and roles are interface-only and must be replaced with Supabase Auth and Row Level Security that mirrors `src/lib/access.ts`. The preview login uses password `Demo2026!` with `president@`, `vp@`, `head@`, `cohead@`, `member@` and `techadmin@` `mcc-nusc.edu`.
+Member dashboard: a prototype that runs on `localStorage` (`src/lib/store.tsx`, `useClub()`) and is **off by default**: `/login`, `/dashboard` and every link to them are hidden unless `VITE_ENABLE_DASHBOARD=true` (see `src/lib/features.ts`). Its login and roles are interface-only; before enabling it for real, replace them with Supabase Auth and Row Level Security that mirrors `src/lib/access.ts`.
 
 ## Deploy (Vercel)
 

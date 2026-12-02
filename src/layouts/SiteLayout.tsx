@@ -6,6 +6,7 @@ import { Logo, LogoLink } from "@/components/Logo";
 import { ErrorState, LoadingState } from "@/components/states";
 import { BinaryField } from "@/components/ui";
 import { useContent, useContentState } from "@/lib/content";
+import { dashboardEnabled } from "@/lib/features";
 import { EASE } from "@/lib/motion";
 import { ThemeToggle } from "@/lib/theme";
 import { cx } from "@/lib/utils";
@@ -59,9 +60,11 @@ function Header() {
         </nav>
         <div className="flex items-center gap-2.5 md:gap-3">
           <ThemeToggle />
-          <Link to="/login" className="hidden text-xs font-semibold text-ink transition-colors hover:text-brand-text md:block">
-            Member login
-          </Link>
+          {dashboardEnabled && (
+            <Link to="/login" className="hidden text-xs font-semibold text-ink transition-colors hover:text-brand-text md:block">
+              Member login
+            </Link>
+          )}
           <Link to="/join" className="button-primary hidden h-11 md:inline-flex">
             Join the club <ArrowUpRight size={14} />
           </Link>
@@ -100,9 +103,11 @@ function Header() {
                   </NavLink>
                 </motion.div>
               ))}
-              <Link to="/login" className="button-secondary mt-5">
-                Member login
-              </Link>
+              {dashboardEnabled && (
+                <Link to="/login" className="button-secondary mt-5">
+                  Member login
+                </Link>
+              )}
             </div>
           </motion.nav>
         )}
@@ -142,7 +147,7 @@ function Footer({ compact = false }: { compact?: boolean }) {
                 ["/join", "Join us"],
                 ["/events", "Upcoming events"],
                 ["/contact", "Contact us"],
-                ["/login", "Member login"],
+                ...(dashboardEnabled ? [["/login", "Member login"]] : []),
               ].map(([to, label]) => (
                 <li key={to}>
                   <Link to={to} className="link-underline text-on-deep-muted transition-colors hover:text-white">
