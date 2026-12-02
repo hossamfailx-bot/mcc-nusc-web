@@ -156,7 +156,7 @@ export default function DashEvents() {
             transition={{ delay: index * 0.04, ease: EASE }}
             className="dash-card grid items-center gap-4 p-4 md:grid-cols-[72px_1.4fr_1fr_auto]"
           >
-            <img src={asset(event.image)} alt="" className="hidden size-[72px] rounded-xl object-cover md:block" />
+            <img src={asset(event.image)} alt="" loading="lazy" decoding="async" className="hidden size-[72px] rounded-xl object-cover md:block" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={event.status} />

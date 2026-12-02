@@ -55,7 +55,7 @@ function Hero() {
               MICROSOFT CAMPUS CLUB · NUSC
             </motion.div>
 
-            <h1 className="mt-7 max-w-3xl text-[clamp(3.1rem,7vw,6.4rem)] font-bold leading-[0.95] tracking-[-0.065em] text-ink">
+            <h1 className="mt-7 max-w-3xl text-[clamp(2.4rem,11vw,3.6rem)] md:text-[clamp(3.1rem,7vw,6.4rem)] font-bold leading-[0.95] tracking-[-0.065em] text-ink">
               {headline.map((line, index) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
                   <motion.span
@@ -110,8 +110,10 @@ function Hero() {
               <div className="absolute inset-10 rounded-[2rem] bg-brand/35 blur-3xl" />
               <motion.div style={{ y: imageY }} className="relative overflow-hidden rounded-[32px] border-[6px] border-surface bg-surface shadow-[0_50px_120px_-50px_var(--shadow)]">
                 <motion.img
-                  src={asset("images/hero-hackathon.jpg")}
+                  src={asset("images/hero-hackathon.webp")}
                   alt="MCC NUSC students collaborating at a Build Night"
+                  fetchPriority="high"
+                  decoding="async"
                   initial={{ scale: 1.15 }}
                   animate={{ scale: 1 }}
                   transition={{ duration: 1.8, ease: EASE }}
@@ -205,10 +207,10 @@ function Intro() {
 
         <div className="grid h-[540px] grid-cols-2 grid-rows-2 gap-4">
           <motion.div {...reveal()} className="group row-span-2 overflow-hidden rounded-3xl">
-            <img src={asset("assets/37156.png")} alt="Students laughing together around a table" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
+            <img src={asset("assets/37156.webp")} alt="Students laughing together around a table" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
           </motion.div>
           <motion.div {...reveal(0.1)} className="group overflow-hidden rounded-3xl">
-            <img src={asset("images/dept-learning.jpg")} alt="A student explaining a diagram to classmates" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
+            <img src={asset("images/dept-learning.webp")} alt="A student explaining a diagram to classmates" loading="lazy" className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-105" />
           </motion.div>
           <motion.div {...reveal(0.2)} className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#075fe4] to-[#0a3aa8] p-6 text-white">
             <BinaryField light className="opacity-70" />
@@ -265,7 +267,7 @@ function EventsPreview() {
         <div className="mt-14 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
           <motion.div {...reveal()}>
             <Link to={`/events/${featured.slug}`} className="group relative block h-full min-h-[440px] overflow-hidden rounded-3xl">
-              <img src={asset(featured.image)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-105" />
+              <img src={asset(featured.image)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-[1.4s] ease-out group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#030816]/95 via-[#030816]/40 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-7 text-white md:p-9">
                 <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold tracking-[0.12em] backdrop-blur">FEATURED {featured.category.toUpperCase()}</span>

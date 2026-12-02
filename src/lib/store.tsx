@@ -358,7 +358,7 @@ function useClubState() {
               description: input.summary,
               eligibility: "Open to all NUSC students.",
               registered: 0,
-              image: departmentBySlug(input.department)?.image ?? "assets/37156.png",
+              image: departmentBySlug(input.department)?.image ?? "assets/37156.webp",
               status: "Draft",
               agenda: [],
             },

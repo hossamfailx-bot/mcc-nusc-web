@@ -62,7 +62,7 @@ function Quiz() {
             ) : (
               result && (
                 <motion.div key="result" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: EASE }} className="mt-7 grid gap-6 sm:grid-cols-[170px_1fr] sm:items-center">
-                  <img src={asset(result.image)} alt="" className="aspect-square w-full rounded-2xl object-cover" />
+                  <img src={asset(result.image)} alt="" loading="lazy" decoding="async" className="aspect-square w-full rounded-2xl object-cover" />
                   <div>
                     <p className="eyebrow">YOU MIGHT LOVE</p>
                     <h3 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-ink">{result.name}</h3>

@@ -7,6 +7,7 @@
   src: url("https://static.figma.com/font/Inter_1") format("woff2");
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {
@@ -14,6 +15,7 @@
   src: url("https://static.figma.com/font/Inter_1") format("woff2");
   font-style: normal;
   font-weight: 500;
+  font-display: swap;
 }
 
 @font-face {
@@ -21,6 +23,7 @@
   src: url("https://static.figma.com/font/Inter_1") format("woff2");
   font-style: normal;
   font-weight: 600;
+  font-display: swap;
 }
 
 @font-face {
@@ -28,6 +31,7 @@
   src: url("https://static.figma.com/font/Inter_1") format("woff2");
   font-style: normal;
   font-weight: 700;
+  font-display: swap;
 }
 
 /* Semantic theme tokens: every surface, text, and border color flows from here. */
@@ -162,13 +166,11 @@
     background-image: var(--binary-pattern);
     background-repeat: repeat;
     background-size: 360px 360px;
-    background-attachment: fixed;
     opacity: 0.7;
     mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
   }
 
-  body::before {
-    content: "";
+  .pointer-halo {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -182,7 +184,7 @@
     transition:
       opacity 0.45s ease,
       background-position 0.5s ease-out;
-    will-change: opacity, background-position;
+    will-change: opacity;
   }
 
   .app-shell {
@@ -466,6 +468,24 @@ select {
   }
 }
 
+/* Small screens: lighter decoration, and no iOS focus-zoom on form controls (needs 16px). */
+@media (max-width: 767px) {
+  .orb {
+    filter: blur(60px);
+    animation: none;
+  }
+
+  .binary-col:nth-child(even) {
+    display: none;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Circular reveal used by the theme toggle (View Transitions API). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -501,7 +521,7 @@ select {
     background: #ffffff;
   }
 
-  body::before,
+  .pointer-halo,
   body::after {
     display: none;
   }

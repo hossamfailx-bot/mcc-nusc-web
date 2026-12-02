@@ -130,7 +130,7 @@ export default function DepartmentDetail() {
       </section>
 
       <Link to={`/departments/${next.slug}`} className="group relative block overflow-hidden bg-deep text-white">
-        <img src={asset(next.image)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25 transition duration-[1.4s] group-hover:scale-105 group-hover:opacity-40" />
+        <img src={asset(next.image)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25 transition duration-[1.4s] group-hover:scale-105 group-hover:opacity-40" />
         <div className="page-wrap relative flex items-center justify-between gap-6 py-16 md:py-20">
           <div>
             <p className="text-xs font-bold tracking-[0.16em] text-accent">NEXT DEPARTMENT</p>

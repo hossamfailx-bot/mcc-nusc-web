@@ -2,25 +2,15 @@ import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router";
 import { LoaderCircle } from "lucide-react";
 import SiteLayout from "@/layouts/SiteLayout";
-import About from "@/pages/About";
-import Contact from "@/pages/Contact";
-import DepartmentDetail from "@/pages/DepartmentDetail";
-import Departments from "@/pages/Departments";
-import EventDetail from "@/pages/EventDetail";
-import Events from "@/pages/Events";
 import Home from "@/pages/Home";
-import Join from "@/pages/Join";
-import News from "@/pages/News";
-import NewsArticle from "@/pages/NewsArticle";
 import NotFound from "@/pages/NotFound";
-import Projects from "@/pages/Projects";
 
-/** Lazy-load private areas so the public site stays light. */
+/** Lazy-load every page except Home so the first visit stays light. */
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await load()).default });
 
 function RouteFallback() {
   return (
-    <div className="grid min-h-screen place-items-center bg-page">
+    <div className="grid min-h-dvh place-items-center bg-page">
       <LoaderCircle size={28} className="animate-spin text-brand-text" />
     </div>
   );
@@ -30,18 +20,19 @@ export const router = createBrowserRouter([
   {
     path: "/",
     Component: SiteLayout,
+    HydrateFallback: RouteFallback,
     children: [
       { index: true, Component: Home },
-      { path: "about", Component: About },
-      { path: "departments", Component: Departments },
-      { path: "departments/:slug", Component: DepartmentDetail },
-      { path: "events", Component: Events },
-      { path: "events/:slug", Component: EventDetail },
-      { path: "projects", Component: Projects },
-      { path: "news", Component: News },
-      { path: "news/:slug", Component: NewsArticle },
-      { path: "join", Component: Join },
-      { path: "contact", Component: Contact },
+      { path: "about", lazy: page(() => import("@/pages/About")) },
+      { path: "departments", lazy: page(() => import("@/pages/Departments")) },
+      { path: "departments/:slug", lazy: page(() => import("@/pages/DepartmentDetail")) },
+      { path: "events", lazy: page(() => import("@/pages/Events")) },
+      { path: "events/:slug", lazy: page(() => import("@/pages/EventDetail")) },
+      { path: "projects", lazy: page(() => import("@/pages/Projects")) },
+      { path: "news", lazy: page(() => import("@/pages/News")) },
+      { path: "news/:slug", lazy: page(() => import("@/pages/NewsArticle")) },
+      { path: "join", lazy: page(() => import("@/pages/Join")) },
+      { path: "contact", lazy: page(() => import("@/pages/Contact")) },
       { path: "*", Component: NotFound },
     ],
   },

@@ -48,7 +48,7 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-page lg:grid-cols-[minmax(0,620px)_1fr]">
+    <div className="grid min-h-dvh bg-page lg:grid-cols-[minmax(0,620px)_1fr]">
       <aside className="relative hidden flex-col overflow-hidden bg-[#061b53] p-12 text-white lg:flex">
         <BinaryField light className="opacity-60" />
         <div className="orb -right-32 top-40 size-96 bg-[#2f7bff]/40" />
@@ -59,7 +59,7 @@ export default function Login() {
         <RevealTitle text={"One community.\nA shared space\nto make it happen."} className="relative mt-8 text-5xl font-bold leading-[1.08] tracking-[-0.045em]" />
         <p className="relative mt-6 max-w-md leading-7 text-[#bfcef0]">Your tasks, your team, and your next big idea. All in one place.</p>
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3, ease: EASE }} className="relative mt-auto overflow-hidden rounded-2xl">
-          <img src={asset("assets/37156.png")} alt="" className="aspect-[1.85] w-full object-cover" />
+          <img src={asset("assets/37156.webp")} alt="" className="aspect-[1.85] w-full object-cover" />
         </motion.div>
         <p className="relative mt-8 text-xs text-[#bfcef0]">Private by default. Connected by purpose.</p>
       </aside>
