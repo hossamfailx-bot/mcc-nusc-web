@@ -155,10 +155,10 @@ function Statement() {
       <div className="page-wrap">
         <motion.div {...reveal()} className="grid gap-10 rounded-[28px] border border-line bg-surface p-8 md:p-12 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
-            <p className="eyebrow">OUR RELATIONSHIP WITH MICROSOFT</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-[-0.035em] text-ink md:text-4xl">Built by students. Open to possibility.</h2>
+            <p className="eyebrow">ABOUT THE CLUB</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.035em] text-ink md:text-4xl">Built by students. Open to everyone.</h2>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-muted">
-              Microsoft Campus Club – National University of Sadat City is a student community. Community affiliation wording and any use of third-party marks require club approval. No Microsoft endorsement or partnership is represented on this website.
+              Microsoft Campus Club – National University of Sadat City is a student community where members learn, build and grow together around technology.
             </p>
             <p className="mt-6 text-xs font-semibold text-brand-text">Curiosity / Collaboration / Respect / Shared ownership</p>
             <Link to="/contact" className="text-link mt-6">

@@ -2,38 +2,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face {
-  font-family: "Inter:Regular";
-  src: url("https://static.figma.com/font/Inter_1") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Inter:Medium";
-  src: url("https://static.figma.com/font/Inter_1") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Inter:Semi Bold";
-  src: url("https://static.figma.com/font/Inter_1") format("woff2");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Inter:Bold";
-  src: url("https://static.figma.com/font/Inter_1") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
 /* Semantic theme tokens: every surface, text, and border color flows from here. */
 :root {
   --page: #ffffff;
@@ -107,7 +75,7 @@
 }
 
 @theme inline {
-  --font-sans: "Inter:Regular", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --color-page: var(--page);
   --color-page-alt: var(--page-alt);
   --color-hero: var(--hero);
@@ -148,7 +116,7 @@
   body {
     background: var(--page);
     color: var(--ink);
-    font-family: "Inter:Regular", Inter, ui-sans-serif, system-ui, sans-serif;
+    font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     transition:
@@ -190,18 +158,6 @@
   .app-shell {
     position: relative;
     z-index: 1;
-  }
-
-  :where(.font-medium) {
-    font-family: "Inter:Medium", Inter, ui-sans-serif, system-ui, sans-serif;
-  }
-
-  :where(.font-semibold) {
-    font-family: "Inter:Semi Bold", Inter, ui-sans-serif, system-ui, sans-serif;
-  }
-
-  :where(.font-bold) {
-    font-family: "Inter:Bold", Inter, ui-sans-serif, system-ui, sans-serif;
   }
 
   button,
@@ -304,7 +260,7 @@
   .field textarea,
   .input {
     @apply mt-2 w-full rounded-lg border border-line bg-page px-4 py-3.5 text-sm font-normal text-ink transition duration-300 placeholder:text-faint focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15;
-    font-family: "Inter:Regular", Inter, sans-serif;
+    font-family: "Inter Variable", Inter, sans-serif;
   }
 
   .input {

@@ -60,4 +60,5 @@ Member dashboard: still a prototype on `localStorage` (`src/lib/store.tsx`, `use
 - The binary background is global; the compact footer appears only on the home page.
 - Images are WebP in `public/`; reference them with `asset("images/...")`. Images coming from Supabase are full URLs.
 - Tab titles are set per page with `usePageTitle()`; default title and social tags come from `.figma/make/site.json`.
-- `images/hero-hackathon.webp`, `images/community.webp` and `images/learning.webp` are placeholder photos from the design.
+- Fonts are bundled with `@fontsource-variable/inter`; nothing loads from external font hosts.
+- The site photos are `images/hero-hackathon.webp`, `images/community.webp` and `images/learning.webp`; replace a file with the same name to change one.
