@@ -85,7 +85,7 @@ function Header() {
             className="overflow-hidden border-t border-line lg:hidden"
             aria-label="Mobile navigation"
           >
-            <div className="page-wrap flex flex-col py-5">
+            <div className="page-wrap flex max-h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto py-5">
               {[...publicNav, { to: "/join", label: "Join us" }].map((item, index) => (
                 <motion.div key={item.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * index, ease: EASE }}>
                   <NavLink

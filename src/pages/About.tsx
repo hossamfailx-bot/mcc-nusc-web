@@ -182,7 +182,7 @@ export default function About() {
           <div className="relative">
             <div className="absolute inset-8 rounded-[2rem] bg-brand/30 blur-3xl" />
             <div className="relative overflow-hidden rounded-[28px] border-[6px] border-surface shadow-[0_40px_100px_-45px_var(--shadow)]">
-              <img src={asset("assets/37156.png")} alt="MCC NUSC members working together" className="aspect-[1.25] w-full object-cover" />
+              <img src={asset("assets/37156.webp")} alt="MCC NUSC members working together" loading="lazy" decoding="async" className="aspect-[1.25] w-full object-cover" />
             </div>
             <motion.div
               animate={{ y: [0, -8, 0] }}

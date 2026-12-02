@@ -78,42 +78,46 @@ function EventCalendar({ events }: { events: ClubEvent[] }) {
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-7 border-b border-line text-center text-[10px] font-bold uppercase tracking-wider text-faint">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name) => (
-          <div key={name} className="py-3">
-            {name}
-          </div>
-        ))}
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={dayKey(month)} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.25 }} className="grid grid-cols-7">
-          {days.map((date) => {
-            const key = dayKey(date);
-            const list = byDay.get(key) ?? [];
-            const inMonth = date.getMonth() === month.getMonth();
-            return (
-              <div key={key} className={cx("min-h-[92px] border-b border-r border-line p-1.5 text-xs [&:nth-child(7n)]:border-r-0 sm:p-2", !inMonth && "bg-page-alt/70")}>
-                <span className={cx("inline-grid size-6 place-items-center rounded-full font-semibold", key === today ? "bg-brand text-white" : inMonth ? "text-ink" : "text-faint")}>
-                  {date.getDate()}
-                </span>
-                <div className="mt-1 space-y-1">
-                  {list.map((event) => (
-                    <Link
-                      key={event.slug}
-                      to={`/events/${event.slug}`}
-                      title={event.title}
-                      className="block truncate rounded-md bg-brand/10 px-1.5 py-1 text-[10px] font-semibold text-brand-text transition hover:bg-brand hover:text-white"
-                    >
-                      <span className="hidden sm:inline">{formatTime(event.start)} · </span>
-                      {event.title}
-                    </Link>
-                  ))}
-                </div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[620px]">
+          <div className="grid grid-cols-7 border-b border-line text-center text-[10px] font-bold uppercase tracking-wider text-faint">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name) => (
+              <div key={name} className="py-3">
+                {name}
               </div>
-            );
-          })}
-        </motion.div>
-      </AnimatePresence>
+            ))}
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div key={dayKey(month)} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.25 }} className="grid grid-cols-7">
+              {days.map((date) => {
+                const key = dayKey(date);
+                const list = byDay.get(key) ?? [];
+                const inMonth = date.getMonth() === month.getMonth();
+                return (
+                  <div key={key} className={cx("min-h-[92px] border-b border-r border-line p-1.5 text-xs [&:nth-child(7n)]:border-r-0 sm:p-2", !inMonth && "bg-page-alt/70")}>
+                    <span className={cx("inline-grid size-6 place-items-center rounded-full font-semibold", key === today ? "bg-brand text-white" : inMonth ? "text-ink" : "text-faint")}>
+                      {date.getDate()}
+                    </span>
+                    <div className="mt-1 space-y-1">
+                      {list.map((event) => (
+                        <Link
+                          key={event.slug}
+                          to={`/events/${event.slug}`}
+                          title={event.title}
+                          className="block truncate rounded-md bg-brand/10 px-1.5 py-1 text-[10px] font-semibold text-brand-text transition hover:bg-brand hover:text-white"
+                        >
+                          <span className="hidden sm:inline">{formatTime(event.start)} · </span>
+                          {event.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
     </motion.div>
   );
 }

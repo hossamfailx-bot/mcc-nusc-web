@@ -52,12 +52,12 @@ function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const onDown = (event: MouseEvent) => !ref.current?.contains(event.target as Node) && close();
+    const onDown = (event: PointerEvent) => !ref.current?.contains(event.target as Node) && close();
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    document.addEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [open, close]);
@@ -180,7 +180,7 @@ function GlobalSearch() {
   }, [query, club.persona, club.tasks, club.members, club.events, club.announcements]);
 
   return (
-    <div ref={ref} className="relative w-full max-w-md">
+    <div ref={ref} className="relative w-full min-w-0 max-w-md">
       <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
       <input
         ref={inputRef}
@@ -230,7 +230,7 @@ function Notifications() {
   const visible = club.notifications.filter((n) => canSeeNotice(club.persona, n));
   const unread = visible.filter((n) => !n.read);
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="sm:relative">
       <button onClick={() => setOpen((value) => !value)} className="icon-button" aria-label={`Notifications (${unread.length} unread)`}>
         <Bell size={17} />
         <AnimatePresence>
@@ -241,7 +241,7 @@ function Notifications() {
           )}
         </AnimatePresence>
       </button>
-      <Popover open={open} className="w-[min(92vw,360px)]">
+      <Popover open={open} className="w-[min(92vw,360px)] max-sm:inset-x-4 max-sm:w-auto">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <p className="text-sm font-semibold text-ink">Notifications</p>
           <button onClick={() => club.markAllRead(visible.map((n) => n.id))} className="text-xs font-semibold text-brand-text disabled:text-faint" disabled={unread.length === 0}>
@@ -354,20 +354,20 @@ export default function DashboardLayout() {
   const allowed = !current || current.allow(persona);
 
   return (
-    <div className="min-h-screen bg-page-alt">
+    <div className="min-h-dvh bg-page-alt">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-line bg-surface lg:block">
         <Sidebar />
       </aside>
 
       <AnimatePresence>
         {menu && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-[#030816]/50 backdrop-blur-sm lg:hidden" onMouseDown={() => setMenu(false)}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-[#030816]/50 backdrop-blur-sm lg:hidden" onPointerDown={() => setMenu(false)}>
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              onMouseDown={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
               className="h-full w-[284px] border-r border-line bg-surface"
             >
               <button onClick={() => setMenu(false)} className="icon-button absolute right-4 top-5 size-9" aria-label="Close menu">

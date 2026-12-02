@@ -1,1 +1,6 @@
-{}
+{
+  "title": "MCC NUSC · Student Community",
+  "description": "MCC NUSC is a student-led technology community for learning, collaboration, and practical growth.",
+  "language": "en",
+  "icons": { "icon": "/favicon.png" }
+}

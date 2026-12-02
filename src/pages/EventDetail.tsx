@@ -220,7 +220,7 @@ export default function EventDetail() {
             </div>
             {department && (
               <Link to={`/departments/${department.slug}`} className="dash-card group flex items-center gap-4 p-5 transition hover:border-line-strong">
-                <img src={asset(department.image)} alt="" className="size-14 rounded-xl object-cover" />
+                <img src={asset(department.image)} alt="" loading="lazy" decoding="async" className="size-14 rounded-xl object-cover" />
                 <div className="flex-1">
                   <p className="text-[10px] font-bold tracking-[0.1em] text-faint">ORGANIZED BY</p>
                   <p className="font-semibold text-ink">{department.name}</p>

@@ -32,7 +32,7 @@ export const departments: Department[] = [
     summary: "Web development, AI, and hands-on technical learning.",
     description:
       "The Technical department turns curiosity into working software. Members learn modern web development, explore AI and cloud tools, and ship small, useful projects for the campus community — always with mentors and teammates beside them.",
-    image: "images/dept-technical.jpg",
+    image: "images/dept-technical.webp",
     accent: "#2f7bff",
     icon: Code2,
     head: "Omar Hassan",
@@ -59,7 +59,7 @@ export const departments: Department[] = [
     summary: "Design, storytelling, and content that connects.",
     description:
       "Creative & Media gives the club its voice and look. From posters and motion graphics to photography and storytelling, members learn to communicate ideas clearly and beautifully — and see their work reach the whole campus.",
-    image: "images/dept-creative.jpg",
+    image: "images/dept-creative.webp",
     accent: "#a855f7",
     icon: Palette,
     head: "Rana Yasser",
@@ -86,7 +86,7 @@ export const departments: Department[] = [
     summary: "Member experience, team support, and club operations.",
     description:
       "People & Operations keeps the club running smoothly and makes every member feel at home. The team owns onboarding, recognition, internal processes and the small details that turn a group of students into a community.",
-    image: "images/dept-operations.jpg",
+    image: "images/dept-operations.webp",
     accent: "#14b8a6",
     icon: Users,
     head: "Laila Samir",
@@ -113,7 +113,7 @@ export const departments: Department[] = [
     summary: "Thoughtful experiences, workshops, and campus activities.",
     description:
       "The Events department designs the moments people remember — workshops, talks, Build Nights and community days. Members learn to plan, budget, host and measure experiences that feel effortless for everyone who attends.",
-    image: "images/dept-events.jpg",
+    image: "images/dept-events.webp",
     accent: "#f59e0b",
     icon: CalendarDays,
     head: "Mostafa Kamal",
@@ -140,7 +140,7 @@ export const departments: Department[] = [
     summary: "Community connections, outreach, and collaboration.",
     description:
       "Public Relations connects MCC NUSC with students, faculty, speakers and partner communities. Members practise professional communication, build relationships and represent the club with care and integrity.",
-    image: "images/dept-pr.jpg",
+    image: "images/dept-pr.webp",
     accent: "#06b6d4",
     icon: Megaphone,
     head: "Ahmed Tarek",
@@ -167,7 +167,7 @@ export const departments: Department[] = [
     summary: "Peer-led learning, practical sessions, and shared resources.",
     description:
       "Learning & Development makes growth a shared habit. The team designs peer-led study paths, soft-skills sessions and a living library of resources so every member — technical or not — keeps levelling up.",
-    image: "images/dept-learning.jpg",
+    image: "images/dept-learning.webp",
     accent: "#22c55e",
     icon: GraduationCap,
     head: "Salma Mostafa",
@@ -235,7 +235,7 @@ export const seedEvents: ClubEvent[] = [
     eligibility: "Open to all NUSC students. No prior coding experience needed — just bring a laptop.",
     capacity: 60,
     registered: 42,
-    image: "assets/632fc.png",
+    image: "assets/632fc.webp",
     status: "Published",
     featured: true,
     agenda: [
@@ -261,7 +261,7 @@ export const seedEvents: ClubEvent[] = [
     eligibility: "Open to every NUSC student — members and non-members alike.",
     capacity: 150,
     registered: 87,
-    image: "assets/37156.png",
+    image: "assets/37156.webp",
     status: "Published",
     agenda: [
       { time: "12:00", title: "Doors open & welcome" },
@@ -285,7 +285,7 @@ export const seedEvents: ClubEvent[] = [
     eligibility: "Open to all students. Recommended for beginners curious about cloud and AI.",
     capacity: 300,
     registered: 164,
-    image: "images/dept-events.jpg",
+    image: "images/dept-events.webp",
     status: "Published",
     agenda: [
       { time: "18:00", title: "Cloud in ten minutes" },
@@ -310,7 +310,7 @@ export const seedEvents: ClubEvent[] = [
     eligibility: "Open to all NUSC students. Seats are limited for hands-on work.",
     capacity: 40,
     registered: 18,
-    image: "images/dept-creative.jpg",
+    image: "images/dept-creative.webp",
     status: "Published",
     agenda: [
       { time: "11:00", title: "Observe: spot the everyday problem" },
@@ -334,7 +334,7 @@ export const seedEvents: ClubEvent[] = [
     eligibility: "Open to all students. Small group of 30 for personal feedback.",
     capacity: 30,
     registered: 9,
-    image: "images/dept-learning.jpg",
+    image: "images/dept-learning.webp",
     status: "Published",
     agenda: [
       { time: "13:00", title: "Warm-ups that calm nerves" },
@@ -359,7 +359,7 @@ export const seedEvents: ClubEvent[] = [
     capacity: 70,
     registered: 70,
     attended: 64,
-    image: "images/hero-hackathon.jpg",
+    image: "images/hero-hackathon.webp",
     status: "Completed",
     agenda: [],
   },
@@ -379,7 +379,7 @@ export const seedEvents: ClubEvent[] = [
     capacity: 50,
     registered: 50,
     attended: 48,
-    image: "images/dept-technical.jpg",
+    image: "images/dept-technical.webp",
     status: "Completed",
     agenda: [],
   },
@@ -399,7 +399,7 @@ export const seedEvents: ClubEvent[] = [
     capacity: 200,
     registered: 196,
     attended: 180,
-    image: "images/dept-pr.jpg",
+    image: "images/dept-pr.webp",
     status: "Completed",
     agenda: [],
   },
@@ -502,7 +502,7 @@ export const news: NewsPost[] = [
     author: "MCC NUSC Editorial",
     date: "2026-11-28",
     readTime: 4,
-    cover: "assets/37156.png",
+    cover: "assets/37156.webp",
     body: [
       "Every community starts with a simple question: what if we learned this together? This term, MCC NUSC is answering that question at a bigger scale than ever, with six departments, a growing calendar of workshops and a member community that keeps surprising us.",
       "Our focus is practical. We want every student to leave a session having built, designed, organised or explained something real — and to feel more confident trying the next thing.",
@@ -518,7 +518,7 @@ export const news: NewsPost[] = [
     author: "Laila Samir",
     date: "2026-11-28",
     readTime: 3,
-    cover: "images/dept-operations.jpg",
+    cover: "images/dept-operations.webp",
     body: [
       "The most useful projects we've seen this year didn't begin with a plan. They began with three or four students talking about something that annoyed them on campus.",
       "Small teams move quickly, listen closely and share ownership. That's why our project squads stay intentionally small, with members from different departments.",
@@ -533,7 +533,7 @@ export const news: NewsPost[] = [
     author: "Salma Mostafa",
     date: "2026-11-28",
     readTime: 3,
-    cover: "images/dept-learning.jpg",
+    cover: "images/dept-learning.webp",
     body: [
       "First attempts are supposed to be imperfect. The goal of a first workshop isn't mastery — it's momentum.",
       "Our learning sessions are designed so that mistakes are expected, questions are welcome and progress is celebrated.",
@@ -548,7 +548,7 @@ export const news: NewsPost[] = [
     author: "People & Operations",
     date: "2026-11-20",
     readTime: 2,
-    cover: "images/dept-pr.jpg",
+    cover: "images/dept-pr.webp",
     body: [
       "We're welcoming new members across Technical, Creative & Media, People & Operations, Events, Public Relations, and Learning & Development.",
       "Applying takes about five minutes. You'll receive an application reference number right away, and our recruitment team will contact you about next steps.",
@@ -563,7 +563,7 @@ export const news: NewsPost[] = [
     author: "Omar Hassan",
     date: "2026-11-16",
     readTime: 4,
-    cover: "images/hero-hackathon.jpg",
+    cover: "images/hero-hackathon.webp",
     body: [
       "Build Night started as an experiment: what happens if we give small, mixed teams one evening to prototype an idea for campus life?",
       "The answer: a lot of laughter, some brilliant prototypes and plenty of lessons. Teams built study-space finders, event reminders and a peer-tutoring matchmaker.",
@@ -575,12 +575,12 @@ export const news: NewsPost[] = [
 export type Leader = { name: string; role: string; image: string; bio: string };
 
 export const leaders: Leader[] = [
-  { name: "Nour Ahmed", role: "President", image: "images/team/nour-ahmed.jpg", bio: "Leads the club's direction and makes sure every voice is heard." },
-  { name: "Youssef Adel", role: "Vice President", image: "images/team/youssef-adel.jpg", bio: "Coordinates work across departments and keeps momentum high." },
-  { name: "Omar Hassan", role: "Head · Technical", image: "images/team/omar-hassan.jpg", bio: "Turns ideas into working builds and mentors new developers." },
-  { name: "Rana Yasser", role: "Head · Creative & Media", image: "images/team/rana-yasser.jpg", bio: "Shapes how the club looks, sounds and tells its stories." },
-  { name: "Laila Samir", role: "Head · People & Operations", image: "images/team/laila-samir.jpg", bio: "Makes onboarding warm and club operations effortless." },
-  { name: "Salma Mostafa", role: "Head · Learning & Development", image: "images/team/salma-mostafa.jpg", bio: "Designs learning paths that help every member grow." },
+  { name: "Nour Ahmed", role: "President", image: "images/team/nour-ahmed.webp", bio: "Leads the club's direction and makes sure every voice is heard." },
+  { name: "Youssef Adel", role: "Vice President", image: "images/team/youssef-adel.webp", bio: "Coordinates work across departments and keeps momentum high." },
+  { name: "Omar Hassan", role: "Head · Technical", image: "images/team/omar-hassan.webp", bio: "Turns ideas into working builds and mentors new developers." },
+  { name: "Rana Yasser", role: "Head · Creative & Media", image: "images/team/rana-yasser.webp", bio: "Shapes how the club looks, sounds and tells its stories." },
+  { name: "Laila Samir", role: "Head · People & Operations", image: "images/team/laila-samir.webp", bio: "Makes onboarding warm and club operations effortless." },
+  { name: "Salma Mostafa", role: "Head · Learning & Development", image: "images/team/salma-mostafa.webp", bio: "Designs learning paths that help every member grow." },
 ];
 
 export const milestones = [

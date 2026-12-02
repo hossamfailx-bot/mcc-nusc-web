@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { MotionConfig } from "framer-motion";
 import { RouterProvider } from "react-router";
 import { ToastProvider } from "@/components/toast";
@@ -7,11 +7,11 @@ import { ThemeProvider } from "@/lib/theme";
 import { router } from "./routes";
 
 /** Feeds the pointer position to the fixed ambient binary backdrop. */
-function usePointerReactiveBackdrop() {
+function usePointerReactiveBackdrop(halo: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover)").matches) return;
+    const root = halo.current;
+    if (!root || !window.matchMedia("(hover: hover)").matches) return;
 
-    const root = document.documentElement;
     let frame = 0;
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
@@ -47,14 +47,16 @@ function usePointerReactiveBackdrop() {
       if (frame) window.cancelAnimationFrame(frame);
       onLeave();
     };
-  }, []);
+  }, [halo]);
 }
 
 export default function App() {
-  usePointerReactiveBackdrop();
+  const halo = useRef<HTMLDivElement>(null);
+  usePointerReactiveBackdrop(halo);
 
   return (
     <ThemeProvider>
+      <div ref={halo} className="pointer-halo" aria-hidden="true" />
       <ClubProvider>
         <ToastProvider>
           <MotionConfig reducedMotion="user">
