@@ -52,7 +52,7 @@ Member dashboard: still a prototype on `localStorage` (`src/lib/store.tsx`, `use
 
 1. Import the repository; `vercel.json` sets the Vite build, output folder and the single-page-app rewrite.
 2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under Project Settings → Environment Variables.
-3. Run `pnpm install` locally after dependency changes and commit `pnpm-lock.yaml`; Vercel installs with `--frozen-lockfile`.
+3. Vercel installs with `--no-frozen-lockfile`, so it resolves dependencies itself. Run `pnpm install` locally and commit `pnpm-lock.yaml` when convenient, to pin exact versions.
 
 ## Notes
 
